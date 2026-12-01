@@ -12,7 +12,5 @@ namespace DistribuidoraApi.Repositories
         Task<Producto> UpdateProductAsync(Producto producto);
 
         Task<bool> DeleteProductAsync(string codigoProducto);
-        Task<Categoria> GetCategoriaAsync(string codigoCategoria);
-        Task<UnidadMedida> GetUnidadMedidaAsync(string codigoMedida);
     }
 }
