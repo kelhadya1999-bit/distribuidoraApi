@@ -16,12 +16,16 @@ namespace DistribuidoraApi.Controllers
         // Inyección de dependencias del contexto de base de datos DistribuidoraDbContext
 
         private readonly IProductoRepository _productoRepository;
+        private readonly ICategoriaRepository _categoriaRepository;
+        private readonly IUnidadMedidaRepository _unidadMedidaRepository;
         private readonly IMapper _mapper;
         // Constructor del controlador que recibe el contexto de base de datos como parámetro
         //implementar el automapper para mapear entre el DTO y la entidad
-        public ProductoController(IProductoRepository productoRepository, IMapper mapper)
+        public ProductoController(IProductoRepository productoRepository, ICategoriaRepository categoriaRepository, IUnidadMedidaRepository unidadMedidaRepository, IMapper mapper)
         {
             _productoRepository = productoRepository;
+            _categoriaRepository = categoriaRepository;
+            _unidadMedidaRepository = unidadMedidaRepository;
             _mapper = mapper;
         }
 
@@ -82,10 +86,10 @@ namespace DistribuidoraApi.Controllers
             if (await _productoRepository.GetProductByCodigoAsync(codigo) != null)
                 return Conflict($"Ya existe un producto con el código '{codigo}'.");
 
-            if (await _productoRepository.GetCategoriaAsync(codigoCategoria) == null)
+            if (await _categoriaRepository.GetCategoriaByCodigoAsync(codigoCategoria) == null)
                 return BadRequest($"La categoría '{codigoCategoria}' no existe.");
 
-            if (await _productoRepository.GetUnidadMedidaAsync(codigoMedida) == null)
+            if (await _unidadMedidaRepository.GetUnidadMedidaByCodigoAsync(codigoMedida) == null)
                 return BadRequest($"La unidad de medida '{codigoMedida}' no existe.");
 
             // DTO de entrada → entidad (AutoMapper) + valores normalizados
@@ -116,7 +120,7 @@ namespace DistribuidoraApi.Controllers
             //comprobar si la categoria existe, si no existe devolver un 400
             if(updateProductoRequest.CodigoCategoria != null)
             {
-                var categoria = await _productoRepository.GetCategoriaAsync(updateProductoRequest.CodigoCategoria);
+                var categoria = await _categoriaRepository.GetCategoriaByCodigoAsync(updateProductoRequest.CodigoCategoria);
                 if (categoria == null)
                 {
                     return BadRequest($"La categoría '{updateProductoRequest.CodigoCategoria}' no existe.");
@@ -125,7 +129,7 @@ namespace DistribuidoraApi.Controllers
             //comprobar si la unidad de medida existe, si no existe devolver un 400
             if (updateProductoRequest.CodigoMedida != null)
             { 
-                var unidadMedida = await _productoRepository.GetUnidadMedidaAsync(updateProductoRequest.CodigoMedida);
+                var unidadMedida = await _unidadMedidaRepository.GetUnidadMedidaByCodigoAsync(updateProductoRequest.CodigoMedida);
                 if (unidadMedida == null)
                 {
                     return BadRequest($"La unidad de medida '{updateProductoRequest.CodigoMedida}' no existe.");

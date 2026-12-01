@@ -26,18 +26,18 @@ namespace DistribuidoraApi.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // Producto → Categoria por código
+            // vincular Producto con Categoria mediante código
             modelBuilder.Entity<Producto>()
-                .HasOne(p => p.Categoria)                    // ← el OBJETO, no p.CodigoCategoria
+                .HasOne(p => p.Categoria)
                 .WithMany(c => c.Productos)
-                .HasForeignKey(p => p.CodigoCategoria)       // ← aquí sí va el código
+                .HasForeignKey(p => p.CodigoCategoria)
                 .HasPrincipalKey(c => c.CodigoCategoria);
 
-            // Producto → UnidadMedida por código
+            // vincular Producto con UnidadMedida mediante código
             modelBuilder.Entity<Producto>()
-                .HasOne(p => p.UnidadMedida)                 // ← el OBJETO, no p.CodigoMedida
+                .HasOne(p => p.UnidadMedida)
                 .WithMany()
-                .HasForeignKey(p => p.CodigoMedida)          // ← aquí sí va el código
+                .HasForeignKey(p => p.CodigoMedida)
                 .HasPrincipalKey(u => u.CodigoMedida);
 
             // Códigos únicos (Categoria y UnidadMedida ya lo son por HasPrincipalKey)

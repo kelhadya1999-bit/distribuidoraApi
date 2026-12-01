@@ -8,17 +8,33 @@ namespace DistribuidoraApi.Mapping
     {
         public AutoMapperProfile()
         {
-            //Producto
-            CreateMap<ProductoResponseDTO, Producto>().ReverseMap();
-            CreateMap<AddProductoRequestDTO, Producto>().ReverseMap();
-            CreateMap<UpdateProductoRequest, Producto>().ReverseMap();
+            // ── Producto ──
+            CreateMap<Producto, ProductoResponseDTO>()
+                .ForMember(dest => dest.CodigoProducto, opt => opt.MapFrom(src => src.CodigoProducto));
 
-            //Categoria
-            CreateMap<CategoriaResponseDTO, Categoria>().ReverseMap();
-            CreateMap<CategoriaRequestDTO, Categoria>().ReverseMap();
+            CreateMap<AddProductoRequestDTO, Producto>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.StockActual, opt => opt.Ignore())
+                .ForMember(dest => dest.Activo, opt => opt.Ignore())
+                .ForMember(dest => dest.Categoria, opt => opt.Ignore())
+                .ForMember(dest => dest.UnidadMedida, opt => opt.Ignore());
 
-            //Unidad de medida
+            CreateMap<UpdateProductoRequest, Producto>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.CodigoProducto, opt => opt.Ignore())   // el código no se cambia en el PUT
+                .ForMember(dest => dest.StockActual, opt => opt.Ignore())
+                .ForMember(dest => dest.Activo, opt => opt.Ignore())
+                .ForMember(dest => dest.Categoria, opt => opt.Ignore())
+                .ForMember(dest => dest.UnidadMedida, opt => opt.Ignore());
 
+            // ── Categoría ──
+            CreateMap<Categoria, CategoriaResponseDTO>();
+
+            CreateMap<AddCategoriaRequestDTO, Categoria>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.Productos, opt => opt.Ignore());
+
+            // ── Unidad de medida ──
         }
     }
 }

@@ -47,16 +47,5 @@ namespace DistribuidoraApi.Repositories
             await _dbContext.SaveChangesAsync();
             return true;
         }
-
-        //categorias
-        public async Task<Categoria> GetCategoriaAsync(string codigoCategoria)
-        {
-            return await _dbContext.Categorias.FirstOrDefaultAsync(c => c.CodigoCategoria == codigoCategoria);
-        }
-        //medidas
-        public async Task<UnidadMedida> GetUnidadMedidaAsync(string codigoMedida)
-        {
-            return await _dbContext.UnidadesMedida.FirstOrDefaultAsync(u => u.CodigoMedida == codigoMedida);
-        }
     }
 }

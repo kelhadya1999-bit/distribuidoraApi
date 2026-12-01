@@ -12,6 +12,8 @@ builder.Services.AddDbContext<DistribuidoraDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DistribuidoraConnectionString")));
 
 builder.Services.AddScoped<IProductoRepository, SQLProductoRepository>();
+builder.Services.AddScoped<ICategoriaRepository, SQLCategoriaRepository>();
+builder.Services.AddScoped<IUnidadMedidaRepository, SQLUnidadMedidaRepository>();
 
 builder.Services.AddAutoMapper(cfg => { }, typeof(AutoMapperProfile).Assembly);
 
