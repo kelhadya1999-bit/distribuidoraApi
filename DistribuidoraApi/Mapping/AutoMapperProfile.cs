@@ -35,6 +35,13 @@ namespace DistribuidoraApi.Mapping
                 .ForMember(dest => dest.Productos, opt => opt.Ignore());
 
             // ── Unidad de medida ──
+            CreateMap<UnidadMedida, UnidadMedidaResponseDTO>();
+
+            CreateMap<AddUnidadMedidaRequestDTO, UnidadMedida>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore());
+
+            CreateMap<UpdateUnidadMedidaRequestDTO, UnidadMedida>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore());
         }
     }
 }

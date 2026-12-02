@@ -14,5 +14,7 @@ namespace DistribuidoraApi.Repositories
         Task UpdateUnidadMedidaAsync(UnidadMedida unidadMedida);
         //eliminar unidad de medida
         Task DeleteUnidadMedidaAsync(string codigo);
+
+        Task<bool> TieneProductosAsync(string codigoMedida);
     }
 }

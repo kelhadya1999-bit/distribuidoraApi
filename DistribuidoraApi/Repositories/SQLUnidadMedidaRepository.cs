@@ -48,5 +48,10 @@ namespace DistribuidoraApi.Repositories
                 await _dbContext.SaveChangesAsync();
             }
         }
+        // Verifica si una unidad de medida tiene productos asociados
+        public async Task<bool> TieneProductosAsync(string codigoMedida)
+        {
+            return await _dbContext.Productos.AnyAsync(p => p.CodigoMedida == codigoMedida);
+        }
     }
 }
