@@ -42,6 +42,30 @@ namespace DistribuidoraApi.Mapping
 
             CreateMap<UpdateUnidadMedidaRequestDTO, UnidadMedida>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore());
+            // ── Cliente ──
+            CreateMap<Cliente, ClienteResponseDTO>();
+            CreateMap<AddClienteRequestDTO, Cliente>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore());
+            CreateMap<UpdateClienteRequestDTO, Cliente>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.CodigoCliente, opt => opt.Ignore())
+                .ForMember(dest => dest.NifCif, opt => opt.Ignore())
+                .ForMember(dest => dest.Activo, opt => opt.Ignore());
+
+            // ── Proveedor ──
+            // ── Proveedor ──
+            CreateMap<Proveedor, ProveedorResponseDTO>();
+
+            CreateMap<AddProveedorRequestDTO, Proveedor>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.Activo, opt => opt.Ignore());
+
+            CreateMap<UpdateProveedorRequestDTO, Proveedor>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.CodigoProveedor, opt => opt.Ignore())
+                .ForMember(dest => dest.NifCif, opt => opt.Ignore())
+                .ForMember(dest => dest.Activo, opt => opt.Ignore());
+
         }
     }
 }

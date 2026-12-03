@@ -6,11 +6,15 @@ namespace DistribuidoraApi.Models.Domain
     {
         public Guid Id { get; set; }
 
+        [Required]
         [MaxLength(20)]
-        public string CodigoCliente { get; set; } = string.Empty;
+        public string CodigoCliente { get; set; }
 
-        [MaxLength(15)]
-        public string NifCif { get; set; } = string.Empty;
+        [Required]
+
+        [MaxLength(9)]
+        [RegularExpression(@"^\d{8}[A-Za-z]$")]
+        public string NifCif { get; set; }
 
         [MaxLength(150)]
         public string RazonSocial { get; set; } = string.Empty;

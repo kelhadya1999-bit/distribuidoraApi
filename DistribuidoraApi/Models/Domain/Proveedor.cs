@@ -9,7 +9,7 @@ namespace DistribuidoraApi.Models.Domain
         [MaxLength(20)]
         public string CodigoProveedor { get; set; } = string.Empty;
 
-        [MaxLength(15)]
+        [MaxLength(9)]
         public string NifCif { get; set; } = string.Empty;
 
         [MaxLength(150)]

@@ -75,8 +75,8 @@ namespace DistribuidoraApi.Migrations
 
                     b.Property<string>("NifCif")
                         .IsRequired()
-                        .HasMaxLength(15)
-                        .HasColumnType("nvarchar(15)");
+                        .HasMaxLength(9)
+                        .HasColumnType("nvarchar(9)");
 
                     b.Property<string>("RazonSocial")
                         .IsRequired()
@@ -90,6 +90,9 @@ namespace DistribuidoraApi.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CodigoCliente")
+                        .IsUnique();
+
+                    b.HasIndex("NifCif")
                         .IsUnique();
 
                     b.ToTable("Clientes");
@@ -180,8 +183,8 @@ namespace DistribuidoraApi.Migrations
 
                     b.Property<string>("NifCif")
                         .IsRequired()
-                        .HasMaxLength(15)
-                        .HasColumnType("nvarchar(15)");
+                        .HasMaxLength(9)
+                        .HasColumnType("nvarchar(9)");
 
                     b.Property<string>("RazonSocial")
                         .IsRequired()
@@ -195,6 +198,9 @@ namespace DistribuidoraApi.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CodigoProveedor")
+                        .IsUnique();
+
+                    b.HasIndex("NifCif")
                         .IsUnique();
 
                     b.ToTable("Proveedores");

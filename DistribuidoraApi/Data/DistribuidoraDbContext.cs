@@ -45,6 +45,10 @@ namespace DistribuidoraApi.Data
             modelBuilder.Entity<Cliente>().HasIndex(c => c.CodigoCliente).IsUnique();
             modelBuilder.Entity<Proveedor>().HasIndex(p => p.CodigoProveedor).IsUnique();
 
+            // NIF/CIF únicos
+            modelBuilder.Entity<Cliente>().HasIndex(c => c.NifCif).IsUnique();
+            modelBuilder.Entity<Proveedor>().HasIndex(p => p.NifCif).IsUnique();
+
             // Stock con 3 decimales
             modelBuilder.Entity<Producto>().Property(p => p.StockActual).HasPrecision(18, 3);
             modelBuilder.Entity<Producto>().Property(p => p.StockMinimo).HasPrecision(18, 3);
