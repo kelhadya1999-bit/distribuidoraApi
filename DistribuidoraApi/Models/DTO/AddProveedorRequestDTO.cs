@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using DistribuidoraApi.Validations;
+using System.ComponentModel.DataAnnotations;
 
 namespace DistribuidoraApi.Models.DTO
 {
@@ -9,7 +10,8 @@ namespace DistribuidoraApi.Models.DTO
         public string CodigoProveedor { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "El NIF/CIF es obligatorio.")]
-        [MaxLength(15, ErrorMessage = "El NIF/CIF no puede superar 15 caracteres.")]
+        [MaxLength(15)]
+        [ValidationCifDni]
         public string NifCif { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "La razón social es obligatoria.")]

@@ -1,13 +1,14 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using DistribuidoraApi.Validations;
+using System.ComponentModel.DataAnnotations;
 
 namespace DistribuidoraApi.Models.DTO
 {
     public class UpdateClienteRequestDTO
     {
-        [Required]
-        [MaxLength(9)]
-        [RegularExpression(@"^\d{8}[A-Za-z]$")]
-        public string NifCif { get; set; }
+        [Required(ErrorMessage = "El NIF/CIF es obligatorio.")]
+        [MaxLength(15)]
+        [ValidationCifDni]
+        public string NifCif { get; set; } = string.Empty;
 
         [MaxLength(150)]
         public string RazonSocial { get; set; } = string.Empty;
