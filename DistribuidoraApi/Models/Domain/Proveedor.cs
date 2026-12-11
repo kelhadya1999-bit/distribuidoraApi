@@ -26,6 +26,8 @@ namespace DistribuidoraApi.Models.Domain
 
         public bool Activo { get; set; } = true;
 
-        //public ICollection<PedidoCompra> Pedidos { get; set; } = new List<PedidoCompra>();
+        public RegimenIva RegimenIva { get; set; } = RegimenIva.General;
+
+        public ICollection<PedidoCompra> PedidosCompra { get; set; } = new List<PedidoCompra>();
     }
 }

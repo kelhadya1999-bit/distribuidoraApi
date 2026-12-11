@@ -33,5 +33,9 @@ namespace DistribuidoraApi.Models.Domain
         // Navegación: OBJETOS (no son columnas), con OTRO nombre
         public Categoria Categoria { get; set; } = null!;
         public UnidadMedida UnidadMedida { get; set; } = null!;
+
+        [MaxLength(5)]
+        public string CodigoIva { get; set; } = "G";
+        public TipoIva TipoIva { get; set; } = null!;
     }
 }

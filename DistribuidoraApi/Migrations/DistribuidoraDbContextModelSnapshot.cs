@@ -83,19 +83,407 @@ namespace DistribuidoraApi.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<string>("RegimenIva")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasDefaultValue("General");
+
                     b.Property<string>("Telefono")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CodigoCliente")
-                        .IsUnique();
-
                     b.HasIndex("NifCif")
                         .IsUnique();
 
                     b.ToTable("Clientes");
+                });
+
+            modelBuilder.Entity("DistribuidoraApi.Models.Domain.LineaPedidoCompra", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("BaseImponible")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Cantidad")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<string>("CodigoIva")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<string>("CodigoProducto")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("ImporteBruto")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ImporteDescuento")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("PedidoCompraId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("PorcentajeDescuento")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("PorcentajeIva")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("PorcentajeRecargo")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("PrecioUnitario")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CodigoIva");
+
+                    b.HasIndex("CodigoProducto");
+
+                    b.HasIndex("PedidoCompraId");
+
+                    b.ToTable("LineasPedidoCompra");
+                });
+
+            modelBuilder.Entity("DistribuidoraApi.Models.Domain.LineaPedidoVenta", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("BaseImponible")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Cantidad")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<string>("CodigoIva")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<string>("CodigoProducto")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("ImporteBruto")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ImporteDescuento")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("PedidoVentaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("PorcentajeDescuento")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("PorcentajeIva")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("PorcentajeRecargo")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("PrecioUnitario")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CodigoIva");
+
+                    b.HasIndex("CodigoProducto");
+
+                    b.HasIndex("PedidoVentaId");
+
+                    b.ToTable("LineasPedidoVenta");
+                });
+
+            modelBuilder.Entity("DistribuidoraApi.Models.Domain.MovimientoStock", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Cantidad")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<string>("CodigoProducto")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Concepto")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("PedidoCompraId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("PedidoVentaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CodigoProducto");
+
+                    b.HasIndex("PedidoCompraId");
+
+                    b.HasIndex("PedidoVentaId");
+
+                    b.ToTable("MovimientosStock");
+                });
+
+            modelBuilder.Entity("DistribuidoraApi.Models.Domain.PedidoCompra", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("BaseImponible")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("CodigoProveedor")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("CuotaIva")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("CuotaRecargo")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("ImporteBruto")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ImporteDescuento")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ImporteLiquido")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Numero")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Observaciones")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("RegimenIva")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CodigoProveedor");
+
+                    b.HasIndex("Numero")
+                        .IsUnique();
+
+                    b.ToTable("PedidosCompra");
+                });
+
+            modelBuilder.Entity("DistribuidoraApi.Models.Domain.PedidoCompraImpuesto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("BaseImponible")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("CodigoIva")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<decimal>("CuotaIva")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("CuotaRecargo")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("PedidoCompraId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("PorcentajeIva")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("PorcentajeRecargo")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PedidoCompraId");
+
+                    b.ToTable("PedidosCompraImpuestos");
+                });
+
+            modelBuilder.Entity("DistribuidoraApi.Models.Domain.PedidoVenta", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("BaseImponible")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("CodigoCliente")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("CuotaIva")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("CuotaRecargo")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("ImporteBruto")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ImporteDescuento")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ImporteLiquido")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Numero")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Observaciones")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("RegimenIva")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CodigoCliente");
+
+                    b.HasIndex("Numero")
+                        .IsUnique();
+
+                    b.ToTable("PedidosVenta");
+                });
+
+            modelBuilder.Entity("DistribuidoraApi.Models.Domain.PedidoVentaImpuesto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("BaseImponible")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("CodigoIva")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<decimal>("CuotaIva")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("CuotaRecargo")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("PedidoVentaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("PorcentajeIva")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("PorcentajeRecargo")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PedidoVentaId");
+
+                    b.ToTable("PedidosVentaImpuestos");
                 });
 
             modelBuilder.Entity("DistribuidoraApi.Models.Domain.Producto", b =>
@@ -111,6 +499,13 @@ namespace DistribuidoraApi.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("CodigoIva")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)")
+                        .HasDefaultValue("G");
 
                     b.Property<string>("CodigoMedida")
                         .IsRequired()
@@ -151,10 +546,9 @@ namespace DistribuidoraApi.Migrations
 
                     b.HasIndex("CodigoCategoria");
 
-                    b.HasIndex("CodigoMedida");
+                    b.HasIndex("CodigoIva");
 
-                    b.HasIndex("CodigoProducto")
-                        .IsUnique();
+                    b.HasIndex("CodigoMedida");
 
                     b.ToTable("Productos");
                 });
@@ -191,19 +585,86 @@ namespace DistribuidoraApi.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<string>("RegimenIva")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasDefaultValue("General");
+
                     b.Property<string>("Telefono")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CodigoProveedor")
-                        .IsUnique();
-
                     b.HasIndex("NifCif")
                         .IsUnique();
 
                     b.ToTable("Proveedores");
+                });
+
+            modelBuilder.Entity("DistribuidoraApi.Models.Domain.TipoIva", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CodigoIva")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<decimal>("PorcentajeIva")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("PorcentajeRecargo")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TiposIva");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("3d9b1e40-7a2c-4c11-9e5f-6b7a8c9d0e01"),
+                            CodigoIva = "G",
+                            Descripcion = "General",
+                            PorcentajeIva = 21m,
+                            PorcentajeRecargo = 5.2m
+                        },
+                        new
+                        {
+                            Id = new Guid("3d9b1e40-7a2c-4c11-9e5f-6b7a8c9d0e02"),
+                            CodigoIva = "R",
+                            Descripcion = "Reducido",
+                            PorcentajeIva = 10m,
+                            PorcentajeRecargo = 1.4m
+                        },
+                        new
+                        {
+                            Id = new Guid("3d9b1e40-7a2c-4c11-9e5f-6b7a8c9d0e03"),
+                            CodigoIva = "SR",
+                            Descripcion = "Superreducido",
+                            PorcentajeIva = 4m,
+                            PorcentajeRecargo = 0.5m
+                        },
+                        new
+                        {
+                            Id = new Guid("3d9b1e40-7a2c-4c11-9e5f-6b7a8c9d0e04"),
+                            CodigoIva = "EX",
+                            Descripcion = "Exento",
+                            PorcentajeIva = 0m,
+                            PorcentajeRecargo = 0m
+                        });
                 });
 
             modelBuilder.Entity("DistribuidoraApi.Models.Domain.UnidadMedida", b =>
@@ -252,12 +713,149 @@ namespace DistribuidoraApi.Migrations
                         });
                 });
 
+            modelBuilder.Entity("DistribuidoraApi.Models.Domain.LineaPedidoCompra", b =>
+                {
+                    b.HasOne("DistribuidoraApi.Models.Domain.TipoIva", "TipoIva")
+                        .WithMany()
+                        .HasForeignKey("CodigoIva")
+                        .HasPrincipalKey("CodigoIva")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DistribuidoraApi.Models.Domain.Producto", "Producto")
+                        .WithMany()
+                        .HasForeignKey("CodigoProducto")
+                        .HasPrincipalKey("CodigoProducto")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DistribuidoraApi.Models.Domain.PedidoCompra", "PedidoCompra")
+                        .WithMany("Lineas")
+                        .HasForeignKey("PedidoCompraId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PedidoCompra");
+
+                    b.Navigation("Producto");
+
+                    b.Navigation("TipoIva");
+                });
+
+            modelBuilder.Entity("DistribuidoraApi.Models.Domain.LineaPedidoVenta", b =>
+                {
+                    b.HasOne("DistribuidoraApi.Models.Domain.TipoIva", "TipoIva")
+                        .WithMany()
+                        .HasForeignKey("CodigoIva")
+                        .HasPrincipalKey("CodigoIva")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DistribuidoraApi.Models.Domain.Producto", "Producto")
+                        .WithMany()
+                        .HasForeignKey("CodigoProducto")
+                        .HasPrincipalKey("CodigoProducto")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DistribuidoraApi.Models.Domain.PedidoVenta", "PedidoVenta")
+                        .WithMany("Lineas")
+                        .HasForeignKey("PedidoVentaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PedidoVenta");
+
+                    b.Navigation("Producto");
+
+                    b.Navigation("TipoIva");
+                });
+
+            modelBuilder.Entity("DistribuidoraApi.Models.Domain.MovimientoStock", b =>
+                {
+                    b.HasOne("DistribuidoraApi.Models.Domain.Producto", "Producto")
+                        .WithMany()
+                        .HasForeignKey("CodigoProducto")
+                        .HasPrincipalKey("CodigoProducto")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DistribuidoraApi.Models.Domain.PedidoCompra", "PedidoCompra")
+                        .WithMany()
+                        .HasForeignKey("PedidoCompraId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("DistribuidoraApi.Models.Domain.PedidoVenta", "PedidoVenta")
+                        .WithMany()
+                        .HasForeignKey("PedidoVentaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("PedidoCompra");
+
+                    b.Navigation("PedidoVenta");
+
+                    b.Navigation("Producto");
+                });
+
+            modelBuilder.Entity("DistribuidoraApi.Models.Domain.PedidoCompra", b =>
+                {
+                    b.HasOne("DistribuidoraApi.Models.Domain.Proveedor", "Proveedor")
+                        .WithMany("PedidosCompra")
+                        .HasForeignKey("CodigoProveedor")
+                        .HasPrincipalKey("CodigoProveedor")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Proveedor");
+                });
+
+            modelBuilder.Entity("DistribuidoraApi.Models.Domain.PedidoCompraImpuesto", b =>
+                {
+                    b.HasOne("DistribuidoraApi.Models.Domain.PedidoCompra", "PedidoCompra")
+                        .WithMany("Impuestos")
+                        .HasForeignKey("PedidoCompraId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PedidoCompra");
+                });
+
+            modelBuilder.Entity("DistribuidoraApi.Models.Domain.PedidoVenta", b =>
+                {
+                    b.HasOne("DistribuidoraApi.Models.Domain.Cliente", "Cliente")
+                        .WithMany("PedidosVenta")
+                        .HasForeignKey("CodigoCliente")
+                        .HasPrincipalKey("CodigoCliente")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Cliente");
+                });
+
+            modelBuilder.Entity("DistribuidoraApi.Models.Domain.PedidoVentaImpuesto", b =>
+                {
+                    b.HasOne("DistribuidoraApi.Models.Domain.PedidoVenta", "PedidoVenta")
+                        .WithMany("Impuestos")
+                        .HasForeignKey("PedidoVentaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PedidoVenta");
+                });
+
             modelBuilder.Entity("DistribuidoraApi.Models.Domain.Producto", b =>
                 {
                     b.HasOne("DistribuidoraApi.Models.Domain.Categoria", "Categoria")
                         .WithMany("Productos")
                         .HasForeignKey("CodigoCategoria")
                         .HasPrincipalKey("CodigoCategoria")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DistribuidoraApi.Models.Domain.TipoIva", "TipoIva")
+                        .WithMany()
+                        .HasForeignKey("CodigoIva")
+                        .HasPrincipalKey("CodigoIva")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -270,12 +868,38 @@ namespace DistribuidoraApi.Migrations
 
                     b.Navigation("Categoria");
 
+                    b.Navigation("TipoIva");
+
                     b.Navigation("UnidadMedida");
                 });
 
             modelBuilder.Entity("DistribuidoraApi.Models.Domain.Categoria", b =>
                 {
                     b.Navigation("Productos");
+                });
+
+            modelBuilder.Entity("DistribuidoraApi.Models.Domain.Cliente", b =>
+                {
+                    b.Navigation("PedidosVenta");
+                });
+
+            modelBuilder.Entity("DistribuidoraApi.Models.Domain.PedidoCompra", b =>
+                {
+                    b.Navigation("Impuestos");
+
+                    b.Navigation("Lineas");
+                });
+
+            modelBuilder.Entity("DistribuidoraApi.Models.Domain.PedidoVenta", b =>
+                {
+                    b.Navigation("Impuestos");
+
+                    b.Navigation("Lineas");
+                });
+
+            modelBuilder.Entity("DistribuidoraApi.Models.Domain.Proveedor", b =>
+                {
+                    b.Navigation("PedidosCompra");
                 });
 #pragma warning restore 612, 618
         }

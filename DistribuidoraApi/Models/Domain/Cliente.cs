@@ -30,6 +30,8 @@ namespace DistribuidoraApi.Models.Domain
 
         public bool Activo { get; set; } = true;
 
-        //public ICollection<PedidoVenta> Pedidos { get; set; } = new List<PedidoVenta>();
+        public RegimenIva RegimenIva { get; set; } = RegimenIva.General;
+
+        public ICollection<PedidoVenta> PedidosVenta { get; set; } = new List<PedidoVenta>();
     }
 }
