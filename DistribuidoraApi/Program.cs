@@ -21,6 +21,10 @@ builder.Services.AddAutoMapper(cfg => { }, typeof(AutoMapperProfile).Assembly);
 
 builder.Services.AddScoped<ITipoIvaRepository, SQLTipoIvaRepository>();
 
+builder.Services.AddScoped<IPedidoCompraRepository, SQLPedidoCompraRepository>();
+builder.Services.AddScoped<IPedidoVentaRepository, SQLPedidoVentaRepository>();
+builder.Services.AddScoped<IMovimientoStockRepository, SQLMovimientoStockRepository>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

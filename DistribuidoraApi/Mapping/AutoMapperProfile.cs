@@ -74,6 +74,22 @@ namespace DistribuidoraApi.Mapping
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
                 .ForMember(dest => dest.CodigoIva, opt => opt.Ignore());
 
+            // ── Pedidos (solo respuestas) ──
+            CreateMap<LineaPedidoVenta, LineaPedidoResponseDTO>()
+                .ForMember(d => d.NombreProducto, o => o.MapFrom(s => s.Producto.Nombre));
+
+            CreateMap<LineaPedidoCompra, LineaPedidoResponseDTO>()
+                .ForMember(d => d.NombreProducto, o => o.MapFrom(s => s.Producto.Nombre));
+
+            CreateMap<PedidoVentaImpuesto, PedidoImpuestoResponseDTO>();
+            CreateMap<PedidoCompraImpuesto, PedidoImpuestoResponseDTO>();
+
+            CreateMap<PedidoVenta, PedidoVentaResponseDTO>()
+                .ForMember(d => d.RazonSocialCliente, o => o.MapFrom(s => s.Cliente.RazonSocial));
+
+            CreateMap<PedidoCompra, PedidoCompraResponseDTO>()
+                .ForMember(d => d.RazonSocialProveedor, o => o.MapFrom(s => s.Proveedor.RazonSocial));
+
 
         }
     }
