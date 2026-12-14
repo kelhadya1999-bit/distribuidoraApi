@@ -1,10 +1,8 @@
 ﻿using AutoMapper;
-using DistribuidoraApi.Data;
 using DistribuidoraApi.Models.Domain;
 using DistribuidoraApi.Models.DTO;
 using DistribuidoraApi.Repositories;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 
 namespace DistribuidoraApi.Controllers

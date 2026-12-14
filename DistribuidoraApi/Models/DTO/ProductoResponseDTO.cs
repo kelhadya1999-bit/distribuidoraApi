@@ -17,5 +17,7 @@ namespace DistribuidoraApi.Models.DTO
         public string CodigoCategoria { get; set; } = string.Empty;
         public string CodigoMedida { get; set; } = string.Empty;
 
+        public string CodigoIva { get; set; } = string.Empty;
+
     }
 }

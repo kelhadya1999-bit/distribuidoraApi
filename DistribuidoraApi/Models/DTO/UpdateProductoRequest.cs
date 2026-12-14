@@ -30,5 +30,8 @@ namespace DistribuidoraApi.Models.DTO
 
         [MaxLength(10)]
         public string? CodigoMedida { get; set; } = "UD";
+
+        [MaxLength(5)]
+        public string? CodigoIva { get; set; } = "G";
     }
 }

@@ -66,6 +66,15 @@ namespace DistribuidoraApi.Mapping
                 .ForMember(dest => dest.NifCif, opt => opt.Ignore())
                 .ForMember(dest => dest.Activo, opt => opt.Ignore());
 
+            // ── TipoIva ──
+            CreateMap<TipoIva, TipoIvaResponseDTO>();
+            CreateMap<AddTipoIvaRequestDTO, TipoIva>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore());
+            CreateMap<UpdateTipoIvaRequestDTO, TipoIva>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.CodigoIva, opt => opt.Ignore());
+
+
         }
     }
 }
