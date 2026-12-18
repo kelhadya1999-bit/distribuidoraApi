@@ -30,6 +30,7 @@ builder.Services.AddScoped<IPedidoVentaRepository, SQLPedidoVentaRepository>();
 builder.Services.AddScoped<IMovimientoStockRepository, SQLMovimientoStockRepository>();
 
 builder.Services.AddScoped<IPedidoVentaService, PedidoVentaService>();
+builder.Services.AddScoped<IPedidoCompraService, PedidoCompraService>();
 
 var app = builder.Build();
 
