@@ -13,16 +13,19 @@
             private readonly IProductoRepository _productoRepository;
             private readonly ITipoIvaRepository _tipoIvaRepository;
 
+        private readonly IMovimientoStockRepository _movimientoStockRepository;
             public PedidoVentaService(
                 IPedidoVentaRepository pedidoVentaRepository,
                 IClienteRepository clienteRepository,
                 IProductoRepository productoRepository,
-                ITipoIvaRepository tipoIvaRepository)
+                ITipoIvaRepository tipoIvaRepository,
+                IMovimientoStockRepository movimientoStockRepository)
             {
                 _pedidoVentaRepository = pedidoVentaRepository;
                 _clienteRepository = clienteRepository;
                 _productoRepository = productoRepository;
                 _tipoIvaRepository = tipoIvaRepository;
+                _movimientoStockRepository = movimientoStockRepository;
             }
 
             //obtener topds los pedidos de venta
@@ -163,9 +166,123 @@
             // Devolver el pedido completo
             return await GetByNumeroAsync(pedido.Numero);
         }
-        
-            // SQL Server: 2601 y 2627 son los errores de clave o índice único duplicado
-            private static bool EsNumeroDuplicado(DbUpdateException ex)
+        // ── Confirmar: comprueba stock, lo resta y crea movimientos de salida ──
+        public async Task<PedidoVenta> ConfirmarAsync(string numero)
+        {
+            var pedido = await GetByNumeroAsync(numero);
+
+            if (pedido.Estado != EstadoPedido.Borrador)
+            {
+                throw new ReglaNegocioException(
+                    $"Solo se pueden confirmar pedidos en borrador. El pedido '{pedido.Numero}' está {pedido.Estado}.", 409);
+            }
+
+            // Agrupar por producto: si un producto está en varias líneas, se suman sus cantidades
+            var porProducto = pedido.Lineas
+                .GroupBy(l => l.CodigoProducto)
+                .Select(g => new
+                {
+                    Producto = g.First().Producto,        // cargado con Include en el repositorio
+                    CantidadTotal = g.Sum(l => l.Cantidad)
+                })
+                .ToList();
+
+            // Comprobar el stock de TODOS los productos antes de tocar nada
+            var sinStock = porProducto
+                .Where(p => p.Producto.StockActual < p.CantidadTotal)
+                .Select(p => $"{p.Producto.CodigoProducto} (disponible {p.Producto.StockActual}, pedido {p.CantidadTotal})")
+                .ToList();
+
+            if (sinStock.Any())
+            {
+                throw new ReglaNegocioException($"Stock insuficiente: {string.Join("; ", sinStock)}.", 409);
+            }
+
+            // Restar el stock y registrar un movimiento de salida por producto
+            foreach (var p in porProducto)
+            {
+                p.Producto.StockActual -= p.CantidadTotal;
+
+                await _movimientoStockRepository.AddMovimientoAsync(new MovimientoStock
+                {
+                    Id = Guid.NewGuid(),
+                    Fecha = DateTime.Now,
+                    Tipo = TipoMovimiento.Salida,
+                    Cantidad = p.CantidadTotal,
+                    Concepto = $"Confirmación {pedido.Numero}",
+                    CodigoProducto = p.Producto.CodigoProducto,
+                    PedidoVentaId = pedido.Id
+                });
+            }
+
+            pedido.Estado = EstadoPedido.Confirmado;
+
+            // Un solo guardado: stock + movimientos + estado (todo o nada)
+            await _pedidoVentaRepository.GuardarCambiosAsync();
+            return pedido;
+        }
+
+        // ── Servir: de Confirmado a Completado (el stock ya se restó al confirmar) ──
+        public async Task<PedidoVenta> ServirAsync(string numero)
+        {
+            var pedido = await GetByNumeroAsync(numero);
+
+            if (pedido.Estado != EstadoPedido.Confirmado)
+            {
+                throw new ReglaNegocioException(
+                    $"Solo se pueden servir pedidos confirmados. El pedido '{pedido.Numero}' está {pedido.Estado}.", 409);
+            }
+
+            pedido.Estado = EstadoPedido.Completado;
+            await _pedidoVentaRepository.GuardarCambiosAsync();
+            return pedido;
+        }
+
+        // ── Cancelar: si estaba confirmado, devuelve el stock con movimientos de entrada ──
+        public async Task<PedidoVenta> CancelarAsync(string numero)
+        {
+            var pedido = await GetByNumeroAsync(numero);
+
+            if (pedido.Estado == EstadoPedido.Completado || pedido.Estado == EstadoPedido.Cancelado)
+            {
+                throw new ReglaNegocioException(
+                    $"No se puede cancelar el pedido '{pedido.Numero}' porque está {pedido.Estado}.", 409);
+            }
+
+            if (pedido.Estado == EstadoPedido.Confirmado)
+            {
+                var porProducto = pedido.Lineas
+                    .GroupBy(l => l.CodigoProducto)
+                    .Select(g => new
+                    {
+                        Producto = g.First().Producto,
+                        CantidadTotal = g.Sum(l => l.Cantidad)
+                    });
+
+                foreach (var p in porProducto)
+                {
+                    p.Producto.StockActual += p.CantidadTotal;
+
+                    await _movimientoStockRepository.AddMovimientoAsync(new MovimientoStock
+                    {
+                        Id = Guid.NewGuid(),
+                        Fecha = DateTime.Now,
+                        Tipo = TipoMovimiento.Entrada,
+                        Cantidad = p.CantidadTotal,
+                        Concepto = $"Cancelación {pedido.Numero}",
+                        CodigoProducto = p.Producto.CodigoProducto,
+                        PedidoVentaId = pedido.Id
+                    });
+                }
+            }
+
+            pedido.Estado = EstadoPedido.Cancelado;
+            await _pedidoVentaRepository.GuardarCambiosAsync();
+            return pedido;
+        }
+
+        // SQL Server: 2601 y 2627 son los errores de clave o índice único duplicado
+        private static bool EsNumeroDuplicado(DbUpdateException ex)
             {
                 return ex.InnerException is SqlException sqlEx
                     && (sqlEx.Number == 2601 || sqlEx.Number == 2627);

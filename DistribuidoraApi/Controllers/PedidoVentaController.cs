@@ -56,5 +56,50 @@ namespace DistribuidoraApi.Controllers
                 return StatusCode(ex.CodigoEstado, ex.Message);
             }
         }
+
+        // POST: api/pedidoventa/{numero}/confirmar
+        [HttpPost("{numero}/confirmar")]
+        public async Task<IActionResult> Confirmar(string numero)
+        {
+            try
+            {
+                var pedido = await _pedidoVentaService.ConfirmarAsync(numero);
+                return Ok(_mapper.Map<PedidoVentaResponseDTO>(pedido));
+            }
+            catch (ReglaNegocioException ex)
+            {
+                return StatusCode(ex.CodigoEstado, ex.Message);
+            }
+        }
+
+        // POST: api/pedidoventa/{numero}/servir
+        [HttpPost("{numero}/servir")]
+        public async Task<IActionResult> Servir(string numero)
+        {
+            try
+            {
+                var pedido = await _pedidoVentaService.ServirAsync(numero);
+                return Ok(_mapper.Map<PedidoVentaResponseDTO>(pedido));
+            }
+            catch (ReglaNegocioException ex)
+            {
+                return StatusCode(ex.CodigoEstado, ex.Message);
+            }
+        }
+
+        // POST: api/pedidoventa/{numero}/cancelar
+        [HttpPost("{numero}/cancelar")]
+        public async Task<IActionResult> Cancelar(string numero)
+        {
+            try
+            {
+                var pedido = await _pedidoVentaService.CancelarAsync(numero);
+                return Ok(_mapper.Map<PedidoVentaResponseDTO>(pedido));
+            }
+            catch (ReglaNegocioException ex)
+            {
+                return StatusCode(ex.CodigoEstado, ex.Message);
+            }
+        }
     }
 }
