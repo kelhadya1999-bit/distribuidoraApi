@@ -96,8 +96,19 @@ namespace DistribuidoraApi.Controllers
                 return NotFound($"No existe ningún cliente con el código '{codigo}'.");
             }
 
-            // DTO → entidad existente (el código y el NIF/CIF no se cambian)
+            // Normalizar el NIF/CIF igual que en el POST
+            var nifCif = updateClienteRequestDTO.NifCif.Replace(" ", "").Replace("-", "").ToUpperInvariant();
+
+            // El NIF/CIF no puede tenerlo OTRO cliente
+            var clienteConEseNif = await _clienteRepository.GetClienteByNifCifAsync(nifCif);
+            if (clienteConEseNif != null && clienteConEseNif.Id != cliente.Id)
+            {
+                return Conflict($"Ya existe otro cliente con el NIF/CIF '{nifCif}'.");
+            }
+
+            // DTO → entidad existente (el código no se cambia; el NIF y el estado sí)
             _mapper.Map(updateClienteRequestDTO, cliente);
+            cliente.NifCif = nifCif;
             cliente.RazonSocial = updateClienteRequestDTO.RazonSocial.Trim();
 
             await _clienteRepository.UpdateClienteAsync(cliente);

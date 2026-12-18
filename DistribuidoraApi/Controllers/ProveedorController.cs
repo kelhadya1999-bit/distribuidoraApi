@@ -94,8 +94,19 @@ namespace DistribuidoraApi.Controllers
                 return NotFound($"No existe ningún proveedor con el código '{codigo}'.");
             }
 
-            // DTO → entidad existente (el código y el NIF/CIF no se cambian)
+            // Normalizar el NIF/CIF igual que en el POST
+            var nifCif = updateProveedorRequestDTO.NifCif.Replace(" ", "").Replace("-", "").ToUpperInvariant();
+
+            // El NIF/CIF no puede tenerlo OTRO proveedor
+            var proveedorConEseNif = await _proveedorRepository.GetProveedorByNifCifAsync(nifCif);
+            if (proveedorConEseNif != null && proveedorConEseNif.Id != proveedor.Id)
+            {
+                return Conflict($"Ya existe otro proveedor con el NIF/CIF '{nifCif}'.");
+            }
+
+            // DTO → entidad existente (el código no se cambia; el NIF y el estado sí)
             _mapper.Map(updateProveedorRequestDTO, proveedor);
+            proveedor.NifCif = nifCif;
             proveedor.RazonSocial = updateProveedorRequestDTO.RazonSocial.Trim();
 
             await _proveedorRepository.UpdateProveedorAsync(proveedor);

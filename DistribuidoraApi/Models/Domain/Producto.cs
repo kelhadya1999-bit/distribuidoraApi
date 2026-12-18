@@ -37,6 +37,5 @@ namespace DistribuidoraApi.Models.Domain
         [MaxLength(5)]
         public string CodigoIva { get; set; } = "G";
         public TipoIva TipoIva { get; set; } = null!;
-        public object PrecioUnitario { get; internal set; }
     }
 }

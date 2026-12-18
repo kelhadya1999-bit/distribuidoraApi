@@ -1,9 +1,15 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using DistribuidoraApi.Validations;
 
 namespace DistribuidoraApi.Models.DTO
 {
     public class UpdateProveedorRequestDTO
     {
+        [Required(ErrorMessage = "El NIF/CIF es obligatorio.")]
+        [MaxLength(15)]
+        [ValidationCifDni]
+        public string NifCif { get; set; } = string.Empty;
+
         [Required(ErrorMessage = "La razón social es obligatoria.")]
         [MaxLength(150)]
         public string RazonSocial { get; set; } = string.Empty;
@@ -17,5 +23,7 @@ namespace DistribuidoraApi.Models.DTO
 
         [MaxLength(250)]
         public string? Direccion { get; set; }
+
+        public bool Activo { get; set; } = true;
     }
 }

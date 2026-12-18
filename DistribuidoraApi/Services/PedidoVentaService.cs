@@ -152,9 +152,10 @@ namespace DistribuidoraApi.Services
                         // Otro pedido se guardó con ese número: se pide el siguiente y se reintenta
                     }
                 }
-                // Devolver el pedido completo (con cliente y productos para la respuesta)
-                return await GetByNumeroAsync(pedido.Numero);
+                throw new ReglaNegocioException("No se ha podido asignar un número al pedido. Inténtalo de nuevo.", 409);
             }
+            // Devolver el pedido completo (con cliente y productos para la respuesta)
+            return await GetByNumeroAsync(pedido.Numero);
         }
     }
 }

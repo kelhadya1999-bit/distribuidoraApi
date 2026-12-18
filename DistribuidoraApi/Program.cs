@@ -1,7 +1,8 @@
 using DistribuidoraApi.Data;
-using Microsoft.EntityFrameworkCore;
-using DistribuidoraApi.Repositories;
 using DistribuidoraApi.Mapping;
+using DistribuidoraApi.Repositories;
+using DistribuidoraApi.Services;
+using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -24,6 +25,8 @@ builder.Services.AddScoped<ITipoIvaRepository, SQLTipoIvaRepository>();
 builder.Services.AddScoped<IPedidoCompraRepository, SQLPedidoCompraRepository>();
 builder.Services.AddScoped<IPedidoVentaRepository, SQLPedidoVentaRepository>();
 builder.Services.AddScoped<IMovimientoStockRepository, SQLMovimientoStockRepository>();
+
+builder.Services.AddScoped<IPedidoVentaService, PedidoVentaService>();
 
 var app = builder.Build();
 

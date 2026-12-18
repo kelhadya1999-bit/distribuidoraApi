@@ -48,11 +48,8 @@ namespace DistribuidoraApi.Mapping
                 .ForMember(dest => dest.Id, opt => opt.Ignore());
             CreateMap<UpdateClienteRequestDTO, Cliente>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
-                .ForMember(dest => dest.CodigoCliente, opt => opt.Ignore())
-                .ForMember(dest => dest.NifCif, opt => opt.Ignore())
-                .ForMember(dest => dest.Activo, opt => opt.Ignore());
+                .ForMember(dest => dest.CodigoCliente, opt => opt.Ignore());
 
-            // ── Proveedor ──
             // ── Proveedor ──
             CreateMap<Proveedor, ProveedorResponseDTO>();
 
@@ -62,9 +59,7 @@ namespace DistribuidoraApi.Mapping
 
             CreateMap<UpdateProveedorRequestDTO, Proveedor>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
-                .ForMember(dest => dest.CodigoProveedor, opt => opt.Ignore())
-                .ForMember(dest => dest.NifCif, opt => opt.Ignore())
-                .ForMember(dest => dest.Activo, opt => opt.Ignore());
+                .ForMember(dest => dest.CodigoProveedor, opt => opt.Ignore());
 
             // ── TipoIva ──
             CreateMap<TipoIva, TipoIvaResponseDTO>();
