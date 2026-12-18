@@ -1,46 +1,47 @@
-﻿using DistribuidoraApi.Models.Domain;
-using DistribuidoraApi.Models.DTO;
-using DistribuidoraApi.Repositories;
-using Microsoft.EntityFrameworkCore;
+﻿    using DistribuidoraApi.Models.Domain;
+    using DistribuidoraApi.Models.DTO;
+    using DistribuidoraApi.Repositories;
+    using Microsoft.Data.SqlClient;
+    using Microsoft.EntityFrameworkCore;
 
-namespace DistribuidoraApi.Services
-{
-    public class PedidoVentaService : IPedidoVentaService
+    namespace DistribuidoraApi.Services
     {
-        private readonly IPedidoVentaRepository _pedidoVentaRepository;
-        private readonly IClienteRepository _clienteRepository;
-        private readonly IProductoRepository _productoRepository;
-        private readonly ITipoIvaRepository _tipoIvaRepository;
-
-        public PedidoVentaService(
-            IPedidoVentaRepository pedidoVentaRepository,
-            IClienteRepository clienteRepository,
-            IProductoRepository productoRepository,
-            ITipoIvaRepository tipoIvaRepository)
+        public class PedidoVentaService : IPedidoVentaService
         {
-            _pedidoVentaRepository = pedidoVentaRepository;
-            _clienteRepository = clienteRepository;
-            _productoRepository = productoRepository;
-            _tipoIvaRepository = tipoIvaRepository;
-        }
+            private readonly IPedidoVentaRepository _pedidoVentaRepository;
+            private readonly IClienteRepository _clienteRepository;
+            private readonly IProductoRepository _productoRepository;
+            private readonly ITipoIvaRepository _tipoIvaRepository;
 
-        //obtener topds los pedidos de venta
-        public async Task<List<PedidoVenta>> GetAllAsync()
-        {
-            return await _pedidoVentaRepository.GetAllPedidosVentaAsync();
-        }
-
-        //obtener el pedido de venta por numero
-        public async Task<PedidoVenta> GetByNumeroAsync(string numero)
-        {
-           var numeroPedido = numero.Trim().ToUpperInvariant();
-            var pedido = await _pedidoVentaRepository.GetPedidoVentaByNumeroAsync(numeroPedido);
-            if (pedido == null)
+            public PedidoVentaService(
+                IPedidoVentaRepository pedidoVentaRepository,
+                IClienteRepository clienteRepository,
+                IProductoRepository productoRepository,
+                ITipoIvaRepository tipoIvaRepository)
             {
-                throw new ReglaNegocioException($"Pedido de venta con número '{numero}' no encontrado.",404);
+                _pedidoVentaRepository = pedidoVentaRepository;
+                _clienteRepository = clienteRepository;
+                _productoRepository = productoRepository;
+                _tipoIvaRepository = tipoIvaRepository;
             }
-            return pedido;
-        }
+
+            //obtener topds los pedidos de venta
+            public async Task<List<PedidoVenta>> GetAllAsync()
+            {
+                return await _pedidoVentaRepository.GetAllPedidosVentaAsync();
+            }
+
+            //obtener el pedido de venta por numero
+            public async Task<PedidoVenta> GetByNumeroAsync(string numero)
+            {
+               var numeroPedido = numero.Trim().ToUpperInvariant();
+                var pedido = await _pedidoVentaRepository.GetPedidoVentaByNumeroAsync(numeroPedido);
+                if (pedido == null)
+                {
+                    throw new ReglaNegocioException($"Pedido de venta con número '{numero}' no encontrado.",404);
+                }
+                return pedido;
+            }
         //crear un nuevo pedido de venta
         public async Task<PedidoVenta> CrearAsync(AddPedidoVentaRequestDTO dto)
         {
@@ -112,50 +113,62 @@ namespace DistribuidoraApi.Services
                     PorcentajeIva = porcentajeIva,
                     PorcentajeRecargo = porcentajeRecargo
                 });
-
-                //desglose por tipo de IVA y total
-                var desglose = CalculadoraImportes.CalcularDesglose(
-                    pedido.Lineas.Select(l => new LineaFiscal(l.CodigoIva,l.BaseImponible,l.PorcentajeIva,l.PorcentajeRecargo)));
-                foreach (var d in desglose)
-                {
-                    pedido.Impuestos.Add(new PedidoVentaImpuesto
-                    {
-                        Id = Guid.NewGuid(),
-                        CodigoIva = d.CodigoIva,
-                        BaseImponible = d.BaseImponible,
-                        PorcentajeIva = d.PorcentajeIva,
-                        CuotaIva = d.CuotaIva,
-                        PorcentajeRecargo = d.PorcentajeRecargo,
-                        CuotaRecargo = d.CuotaRecargo
-                    });
-                }
-                pedido.ImporteBruto = pedido.Lineas.Sum(l => l.ImporteBruto);
-                pedido.ImporteDescuento = pedido.Lineas.Sum(l => l.ImporteDescuento);
-                pedido.BaseImponible = pedido.Lineas.Sum(l => l.BaseImponible);
-                pedido.CuotaIva = desglose.Sum(d => d.CuotaIva);
-                pedido.CuotaRecargo = desglose.Sum(d => d.CuotaRecargo);
-                pedido.ImporteLiquido = pedido.BaseImponible + pedido.CuotaIva + pedido.CuotaRecargo;
-
-                // asignar el número de pedido y guardar
-                await _pedidoVentaRepository.AddPedidoVentaAsync(pedido);
-                const int maxIntentos = 3;
-                for (var intento = 1; ; intento++)
-                {
-                    pedido.Numero = await _pedidoVentaRepository.GetSiguienteNumeroAsync(fecha.Year);
-                    try
-                    {
-                        await _pedidoVentaRepository.GuardarCambiosAsync();
-                        break;
-                    }
-                    catch (DbUpdateException) when (intento < maxIntentos)
-                    {
-                        // Otro pedido se guardó con ese número: se pide el siguiente y se reintenta
-                    }
-                }
-                throw new ReglaNegocioException("No se ha podido asignar un número al pedido. Inténtalo de nuevo.", 409);
             }
-            // Devolver el pedido completo (con cliente y productos para la respuesta)
+            // ── Desglose por tipo de IVA y totales (UNA vez, con todas las líneas) ──
+            var desglose = CalculadoraImportes.CalcularDesglose(
+                pedido.Lineas.Select(l => new LineaFiscal(l.CodigoIva, l.BaseImponible, l.PorcentajeIva, l.PorcentajeRecargo)));
+
+            foreach (var d in desglose)
+            {
+                pedido.Impuestos.Add(new PedidoVentaImpuesto
+                {
+                    Id = Guid.NewGuid(),
+                    CodigoIva = d.CodigoIva,
+                    BaseImponible = d.BaseImponible,
+                    PorcentajeIva = d.PorcentajeIva,
+                    CuotaIva = d.CuotaIva,
+                    PorcentajeRecargo = d.PorcentajeRecargo,
+                    CuotaRecargo = d.CuotaRecargo
+                });
+            }
+
+            pedido.ImporteBruto = pedido.Lineas.Sum(l => l.ImporteBruto);
+            pedido.ImporteDescuento = pedido.Lineas.Sum(l => l.ImporteDescuento);
+            pedido.BaseImponible = pedido.Lineas.Sum(l => l.BaseImponible);
+            pedido.CuotaIva = desglose.Sum(d => d.CuotaIva);
+            pedido.CuotaRecargo = desglose.Sum(d => d.CuotaRecargo);
+            pedido.ImporteLiquido = pedido.BaseImponible + pedido.CuotaIva + pedido.CuotaRecargo;
+
+            // ── Número y guardado (UNA vez) ──
+            await _pedidoVentaRepository.AddPedidoVentaAsync(pedido);
+
+            const int maxIntentos = 3;
+            for (var intento = 1; ; intento++)
+            {
+                pedido.Numero = await _pedidoVentaRepository.GetSiguienteNumeroAsync(fecha.Year);
+                try
+                {
+                    await _pedidoVentaRepository.GuardarCambiosAsync();
+                    break;
+                }
+                catch (DbUpdateException ex) when (EsNumeroDuplicado(ex))
+                {
+                    if (intento == maxIntentos)
+                    {
+                        throw new ReglaNegocioException("No se ha podido asignar un número al pedido. Inténtalo de nuevo.", 409);
+                    }
+                }
+            }
+
+            // Devolver el pedido completo
             return await GetByNumeroAsync(pedido.Numero);
         }
+        
+            // SQL Server: 2601 y 2627 son los errores de clave o índice único duplicado
+            private static bool EsNumeroDuplicado(DbUpdateException ex)
+            {
+                return ex.InnerException is SqlException sqlEx
+                    && (sqlEx.Number == 2601 || sqlEx.Number == 2627);
+            }
+        }
     }
-}
