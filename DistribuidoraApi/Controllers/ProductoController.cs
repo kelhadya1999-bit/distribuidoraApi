@@ -17,14 +17,17 @@ namespace DistribuidoraApi.Controllers
         private readonly ICategoriaRepository _categoriaRepository;
         private readonly IUnidadMedidaRepository _unidadMedidaRepository;
         private readonly IMapper _mapper;
+        private readonly IMovimientoStockRepository _movimientoStockRepository; 
+
         // Constructor del controlador que recibe el contexto de base de datos como parámetro
         //implementar el automapper para mapear entre el DTO y la entidad
-        public ProductoController(IProductoRepository productoRepository, ICategoriaRepository categoriaRepository, IUnidadMedidaRepository unidadMedidaRepository, IMapper mapper)
+        public ProductoController(IProductoRepository productoRepository, ICategoriaRepository categoriaRepository, IUnidadMedidaRepository unidadMedidaRepository, IMapper mapper, IMovimientoStockRepository movimientoStockRepository)
         {
             _productoRepository = productoRepository;
             _categoriaRepository = categoriaRepository;
             _unidadMedidaRepository = unidadMedidaRepository;
             _mapper = mapper;
+            _movimientoStockRepository = movimientoStockRepository;
         }
 
         [HttpGet]
@@ -158,6 +161,23 @@ namespace DistribuidoraApi.Controllers
             }
 
             return Ok($"Se ha dado de baja el producto {codigo} correctamente.");
+        }
+
+        // GET: api/producto/codigo/{codigoProducto}/movimientos
+        [HttpGet("codigo/{codigoProducto}/movimientos")]
+        public async Task<IActionResult> GetMovimientos(string codigoProducto)
+        {
+            var codigo = codigoProducto.Trim().ToUpperInvariant();
+
+            // Comprobar que el producto existe
+            var producto = await _productoRepository.GetProductByCodigoAsync(codigo);
+            if (producto == null)
+            {
+                return NotFound($"No existe ningún producto con el código '{codigo}'.");
+            }
+
+            var movimientos = await _movimientoStockRepository.GetMovimientosByProductoAsync(codigo);
+            return Ok(_mapper.Map<List<MovimientoStockResponseDTO>>(movimientos));
         }
     }
 }

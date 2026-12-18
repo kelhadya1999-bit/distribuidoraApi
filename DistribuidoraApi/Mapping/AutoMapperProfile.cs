@@ -84,7 +84,9 @@ namespace DistribuidoraApi.Mapping
 
             CreateMap<PedidoCompra, PedidoCompraResponseDTO>()
                 .ForMember(d => d.RazonSocialProveedor, o => o.MapFrom(s => s.Proveedor.RazonSocial));
-
+            
+            //Movimientos de stock
+            CreateMap<MovimientoStock, MovimientoStockResponseDTO>();
 
         }
     }
