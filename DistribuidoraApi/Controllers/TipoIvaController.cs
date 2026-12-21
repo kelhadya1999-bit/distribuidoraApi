@@ -1,13 +1,16 @@
 ﻿using AutoMapper;
+using DistribuidoraApi.Authorization;
 using DistribuidoraApi.Models.Domain;
 using DistribuidoraApi.Models.DTO;
 using DistribuidoraApi.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DistribuidoraApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class TipoIvaController : ControllerBase
     {
         // Inyección del repositorio de tipos de IVA y de AutoMapper
@@ -49,6 +52,7 @@ namespace DistribuidoraApi.Controllers
 
         // POST: api/tipoiva
         [HttpPost]
+        [Authorize(Roles = Roles.Admin)]
         public async Task<IActionResult> AddTipoIva([FromBody] AddTipoIvaRequestDTO addTipoIvaRequestDTO)
         {
             var codigo = addTipoIvaRequestDTO.CodigoIva.Trim().ToUpperInvariant();
@@ -74,6 +78,7 @@ namespace DistribuidoraApi.Controllers
 
         // PUT: api/tipoiva/{codigoIva}
         [HttpPut("{codigoIva}")]
+        [Authorize(Roles = Roles.Admin)]
         public async Task<IActionResult> UpdateTipoIva(string codigoIva, [FromBody] UpdateTipoIvaRequestDTO updateTipoIvaRequestDTO)
         {
             var codigo = codigoIva.Trim().ToUpperInvariant();
@@ -96,6 +101,7 @@ namespace DistribuidoraApi.Controllers
 
         // DELETE: api/tipoiva/{codigoIva}
         [HttpDelete("{codigoIva}")]
+        [Authorize(Roles = Roles.Admin)]
         public async Task<IActionResult> DeleteTipoIva(string codigoIva)
         {
             var codigo = codigoIva.Trim().ToUpperInvariant();

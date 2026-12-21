@@ -1,13 +1,16 @@
 ﻿using AutoMapper;
+using DistribuidoraApi.Authorization;
 using DistribuidoraApi.Models.Domain;
 using DistribuidoraApi.Models.DTO;
 using DistribuidoraApi.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DistribuidoraApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class ClienteController : ControllerBase
     {
         // Inyectar dependencias
@@ -50,6 +53,7 @@ namespace DistribuidoraApi.Controllers
 
         // POST: api/cliente
         [HttpPost]
+        [Authorize(Roles = Roles.AdminComercial)]
         public async Task<IActionResult> AddCliente([FromBody] AddClienteRequestDTO addClienteRequestDTO)
         {
             // Normalizar código y NIF/CIF (mayúsculas, sin espacios ni guiones)
@@ -87,6 +91,7 @@ namespace DistribuidoraApi.Controllers
 
         // PUT: api/cliente/{codigoCliente}
         [HttpPut("{codigoCliente}")]
+        [Authorize(Roles = Roles.AdminComercial)]
         public async Task<IActionResult> UpdateCliente(string codigoCliente, [FromBody] UpdateClienteRequestDTO updateClienteRequestDTO)
         {
             // Normalizar el código de la URL
@@ -125,6 +130,7 @@ namespace DistribuidoraApi.Controllers
 
         // DELETE: api/cliente/{codigoCliente}
         [HttpDelete("{codigoCliente}")]
+        [Authorize(Roles = Roles.AdminComercial)]
         public async Task<IActionResult> DeleteCliente(string codigoCliente)
         {
             // Normalizar el código de la URL

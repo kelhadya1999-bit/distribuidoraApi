@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,7 +20,24 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+//protejer los endpoints por rol
+builder.Services.AddSwaggerGen(options =>
+{
+    // Esquema de seguridad: token JWT en la cabecera Authorization
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Pega aquí solo el token, sin la palabra 'Bearer'."
+    });
+
+    // Aplicar ese esquema a la API (Swagger enviará el token en cada petición)
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+    });
+});
 
 // ── Base de datos ──
 // Contexto de negocio (productos, pedidos, stock...)
@@ -102,6 +120,7 @@ await SeedIdentity.CrearAdminInicialAsync(app.Services, app.Configuration);
 //PIPELINE (cada petición pasa por estas capas en orden)
 // Captura los errores de todas las capas siguientes: tiene que ir la primera
 app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {

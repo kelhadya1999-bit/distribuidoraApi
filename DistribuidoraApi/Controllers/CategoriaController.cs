@@ -1,13 +1,16 @@
 ﻿using AutoMapper;
+using DistribuidoraApi.Authorization;
 using DistribuidoraApi.Models.Domain;
 using DistribuidoraApi.Models.DTO;
 using DistribuidoraApi.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DistribuidoraApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class CategoriaController : ControllerBase
     {
         // Inyección del repositorio de categorías y de AutoMapper por constructor
@@ -53,6 +56,7 @@ namespace DistribuidoraApi.Controllers
 
         // POST: api/categoria
         [HttpPost]
+        [Authorize(Roles = Roles.AdminAlmacen)]
         public async Task<IActionResult> AddCategoria([FromBody] AddCategoriaRequestDTO addCategoriaRequest)
         {
             // Normalizar el código
@@ -80,6 +84,7 @@ namespace DistribuidoraApi.Controllers
 
         // PUT: api/categoria/{codigoCategoria}
         [HttpPut("{codigoCategoria}")]
+        [Authorize(Roles = Roles.AdminAlmacen)]
         public async Task<IActionResult> UpdateCategoria(string codigoCategoria, [FromBody] UpdateCategoriaRequestDTO updateCategoriaRequest)
         {
             var codigo = codigoCategoria.Trim().ToUpperInvariant();
@@ -102,6 +107,7 @@ namespace DistribuidoraApi.Controllers
 
         // DELETE: api/categoria/{codigoCategoria}
         [HttpDelete("{codigoCategoria}")]
+        [Authorize(Roles = Roles.AdminAlmacen)]
         public async Task<IActionResult> DeleteCategoria(string codigoCategoria)
         {
             var codigo = codigoCategoria.Trim().ToUpperInvariant();

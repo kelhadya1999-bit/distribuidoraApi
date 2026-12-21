@@ -1,12 +1,15 @@
 ﻿using AutoMapper;
+using DistribuidoraApi.Authorization;
 using DistribuidoraApi.Models.DTO;
 using DistribuidoraApi.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DistribuidoraApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class PedidoVentaController : ControllerBase
     {
         private readonly IPedidoVentaService _pedidoVentaService;
@@ -36,6 +39,7 @@ namespace DistribuidoraApi.Controllers
 
         // POST: api/pedidoventa
         [HttpPost]
+        [Authorize(Roles = Roles.AdminComercial)]
         public async Task<IActionResult> Crear([FromBody] AddPedidoVentaRequestDTO addPedidoVentaRequestDTO)
         {
             var pedido = await _pedidoVentaService.CrearAsync(addPedidoVentaRequestDTO);
@@ -45,6 +49,7 @@ namespace DistribuidoraApi.Controllers
 
         // POST: api/pedidoventa/{numero}/confirmar
         [HttpPost("{numero}/confirmar")]
+        [Authorize(Roles = Roles.AdminComercial)]
         public async Task<IActionResult> Confirmar(string numero)
         {
             var pedido = await _pedidoVentaService.ConfirmarAsync(numero);
@@ -53,6 +58,7 @@ namespace DistribuidoraApi.Controllers
 
         // POST: api/pedidoventa/{numero}/servir
         [HttpPost("{numero}/servir")]
+        [Authorize(Roles = Roles.AdminComercialAlmacen)]
         public async Task<IActionResult> Servir(string numero)
         {
             var pedido = await _pedidoVentaService.ServirAsync(numero);
@@ -61,6 +67,7 @@ namespace DistribuidoraApi.Controllers
 
         // POST: api/pedidoventa/{numero}/cancelar
         [HttpPost("{numero}/cancelar")]
+        [Authorize(Roles = Roles.AdminComercial)]
         public async Task<IActionResult> Cancelar(string numero)
         {
             var pedido = await _pedidoVentaService.CancelarAsync(numero);

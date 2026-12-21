@@ -1,13 +1,16 @@
 ﻿using AutoMapper;
+using DistribuidoraApi.Authorization;
 using DistribuidoraApi.Models.Domain;
 using DistribuidoraApi.Models.DTO;
 using DistribuidoraApi.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DistribuidoraApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class ProductoController : ControllerBase
     {
         // Inyección de dependencias: repositorios y AutoMapper
@@ -74,6 +77,7 @@ namespace DistribuidoraApi.Controllers
 
         // POST: api/producto
         [HttpPost]
+        [Authorize(Roles = Roles.AdminAlmacen)]
         public async Task<IActionResult> Create([FromBody] AddProductoRequestDTO addProductoRequestDTO)
         {
             // Normalizar códigos y aplicar valores por defecto
@@ -115,6 +119,7 @@ namespace DistribuidoraApi.Controllers
 
         // PUT: api/producto/{codigoProducto}
         [HttpPut("{codigoProducto}")]
+        [Authorize(Roles = Roles.AdminAlmacen)]
         public async Task<IActionResult> Update(string codigoProducto, [FromBody] UpdateProductoRequest updateProductoRequest)
         {
             // Normalizar códigos y aplicar valores por defecto
@@ -153,6 +158,7 @@ namespace DistribuidoraApi.Controllers
 
         // DELETE: api/producto/{codigoProducto}  (baja lógica: Activo = false)
         [HttpDelete("{codigoProducto}")]
+        [Authorize(Roles = Roles.AdminAlmacen)]
         public async Task<IActionResult> Delete(string codigoProducto)
         {
             var codigo = codigoProducto.Trim().ToUpperInvariant();

@@ -1,13 +1,16 @@
 ﻿using AutoMapper;
+using DistribuidoraApi.Authorization;
 using DistribuidoraApi.Models.Domain;
 using DistribuidoraApi.Models.DTO;
 using DistribuidoraApi.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DistribuidoraApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class UnidadMedidaController : ControllerBase
     {
         private readonly IUnidadMedidaRepository _unidadMedidaRepository;
@@ -48,6 +51,7 @@ namespace DistribuidoraApi.Controllers
 
         // POST: api/unidadmedida
         [HttpPost]
+        [Authorize(Roles = Roles.AdminAlmacen)]
         public async Task<IActionResult> AddUnidadMedida([FromBody] AddUnidadMedidaRequestDTO addUnidadMedidaRequestDTO)
         {
             // Normalizar el código (mayúsculas, sin espacios)
@@ -74,6 +78,7 @@ namespace DistribuidoraApi.Controllers
 
         // PUT: api/unidadmedida/{codigoMedida}
         [HttpPut("{codigoMedida}")]
+        [Authorize(Roles = Roles.AdminAlmacen)]
         public async Task<IActionResult> UpdateUnidadMedida(string codigoMedida, [FromBody] UpdateUnidadMedidaRequestDTO updateUnidadMedidaRequestDTO)
         {
             var codigo = codigoMedida.Trim().ToUpperInvariant();
@@ -96,6 +101,7 @@ namespace DistribuidoraApi.Controllers
 
         // DELETE: api/unidadmedida/{codigoMedida}
         [HttpDelete("{codigoMedida}")]
+        [Authorize(Roles = Roles.AdminAlmacen)]
         public async Task<IActionResult> DeleteUnidadMedida(string codigoMedida)
         {
             var codigo = codigoMedida.Trim().ToUpperInvariant();

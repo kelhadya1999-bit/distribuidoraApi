@@ -1,13 +1,16 @@
 ﻿using AutoMapper;
+using DistribuidoraApi.Authorization;
 using DistribuidoraApi.Models.Domain;
 using DistribuidoraApi.Models.DTO;
 using DistribuidoraApi.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DistribuidoraApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class ProveedorController : ControllerBase
     {
         // Inyectar dependencias
@@ -50,6 +53,7 @@ namespace DistribuidoraApi.Controllers
 
         // POST: api/proveedor
         [HttpPost]
+        [Authorize(Roles = Roles.AdminAlmacen)]
         public async Task<IActionResult> AddProveedor([FromBody] AddProveedorRequestDTO addProveedorRequestDTO)
         {
             // Normalizar código y NIF/CIF (mayúsculas, sin espacios ni guiones)
@@ -87,6 +91,7 @@ namespace DistribuidoraApi.Controllers
 
         // PUT: api/proveedor/{codigoProveedor}
         [HttpPut("{codigoProveedor}")]
+        [Authorize(Roles = Roles.AdminAlmacen)]
         public async Task<IActionResult> UpdateProveedor(string codigoProveedor, [FromBody] UpdateProveedorRequestDTO updateProveedorRequestDTO)
         {
             var codigo = codigoProveedor.Trim().ToUpperInvariant();
@@ -122,6 +127,7 @@ namespace DistribuidoraApi.Controllers
 
         // DELETE: api/proveedor/{codigoProveedor}  (baja lógica: Activo = false)
         [HttpDelete("{codigoProveedor}")]
+        [Authorize(Roles = Roles.AdminAlmacen)]
         public async Task<IActionResult> DeleteProveedor(string codigoProveedor)
         {
             var codigo = codigoProveedor.Trim().ToUpperInvariant();
