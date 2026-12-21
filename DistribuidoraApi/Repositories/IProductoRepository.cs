@@ -1,4 +1,5 @@
 ﻿using DistribuidoraApi.Models.Domain;
+using DistribuidoraApi.Models.DTO;
 namespace DistribuidoraApi.Repositories
 {
     public interface IProductoRepository
@@ -12,5 +13,7 @@ namespace DistribuidoraApi.Repositories
         Task<Producto> UpdateProductAsync(Producto producto);
 
         Task<bool> DeleteProductAsync(string codigoProducto);
+
+        Task<(List<Producto> Items, int TotalRegistros)> GetProductosAsync(ProductoQueryParameters parametros);
     }
 }

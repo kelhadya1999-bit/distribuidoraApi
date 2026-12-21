@@ -30,16 +30,21 @@ namespace DistribuidoraApi.Controllers
             _movimientoStockRepository = movimientoStockRepository;
         }
 
+        // GET: api/producto?buscar=...&codigoCategoria=...&bajoMinimos=...&ordenarPor=...&pagina=...
         [HttpGet]
-        public async Task<IActionResult> GetAllProducts()
+        public async Task<IActionResult> GetAllProducts([FromQuery] ProductoQueryParameters parametros)
         {
-            // Obtiene todos los productos de la base de datos utilizando el contexto de base de datos
-            var productos = await _productoRepository.GetAllProductsAsync();
+            var (productos, totalRegistros) = await _productoRepository.GetProductosAsync(parametros);
 
-            // Mapea la lista de productos de dominio a una lista de DTOs de salida utilizando AutoMapper
-            var productoDTOs = _mapper.Map<List<ProductoResponseDTO>>(productos);
+            var resultado = new PagedResultDTO<ProductoResponseDTO>
+            {
+                Items = _mapper.Map<List<ProductoResponseDTO>>(productos),
+                Pagina = parametros.Pagina,
+                TamanoPagina = parametros.TamanoPagina,
+                TotalRegistros = totalRegistros
+            };
 
-            return Ok(productoDTOs);
+            return Ok(resultado);
         }
 
         [HttpGet("codigo/{codigoProducto}")]
