@@ -38,6 +38,16 @@ builder.Services.AddSwaggerGen(options =>
         [new OpenApiSecuritySchemeReference("Bearer", document)] = []
     });
 });
+//CORS: orígenes que pueden llamar a la API (el frontend Angular) ──
+var origenesPermitidos = builder.Configuration.GetSection("Cors:Origenes").Get<string[]>() ?? [];
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+        policy.WithOrigins(origenesPermitidos)
+              .AllowAnyHeader()     // incluida la cabecera Authorization con el token
+              .AllowAnyMethod());   // GET, POST, PUT, DELETE...
+});
 
 // ── Base de datos ──
 // Contexto de negocio (productos, pedidos, stock...)
@@ -129,6 +139,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("Frontend");
 
 app.UseAuthentication();   // ¿quién eres? (lee y valida el token)
 app.UseAuthorization();    // ¿qué puedes hacer? (comprueba los roles)
