@@ -40,7 +40,8 @@ namespace DistribuidoraApi.Controllers
             var cliente = await _clienteRepository.GetClienteByCodigoAsync(codigo);
             if (cliente == null)
             {
-                return NotFound($"No existe ningún cliente con el código '{codigo}'.");
+                return Problem(detail: $"No existe ningún cliente con el código '{codigo}'.",
+                    statusCode: StatusCodes.Status404NotFound, title: "No encontrado");
             }
 
             var clienteDTO = _mapper.Map<ClienteResponseDTO>(cliente);
@@ -58,13 +59,15 @@ namespace DistribuidoraApi.Controllers
             // El código no puede estar repetido
             if (await _clienteRepository.GetClienteByCodigoAsync(codigo) != null)
             {
-                return Conflict($"Ya existe un cliente con el código '{codigo}'.");
+                return Problem(detail: $"Ya existe un cliente con el código '{codigo}'.",
+                    statusCode: StatusCodes.Status409Conflict, title: "Conflicto");
             }
 
             // El NIF/CIF no puede estar repetido
             if (await _clienteRepository.GetClienteByNifCifAsync(nifCif) != null)
             {
-                return Conflict($"Ya existe un cliente con el NIF/CIF '{nifCif}'.");
+                return Problem(detail: $"Ya existe un cliente con el NIF/CIF '{nifCif}'.",
+                    statusCode: StatusCodes.Status409Conflict, title: "Conflicto");
             }
 
             // DTO de entrada → entidad + valores normalizados
@@ -93,7 +96,8 @@ namespace DistribuidoraApi.Controllers
             var cliente = await _clienteRepository.GetClienteByCodigoAsync(codigo);
             if (cliente == null)
             {
-                return NotFound($"No existe ningún cliente con el código '{codigo}'.");
+                return Problem(detail: $"No existe ningún cliente con el código '{codigo}'.",
+                    statusCode: StatusCodes.Status404NotFound, title: "No encontrado");
             }
 
             // Normalizar el NIF/CIF igual que en el POST
@@ -103,7 +107,8 @@ namespace DistribuidoraApi.Controllers
             var clienteConEseNif = await _clienteRepository.GetClienteByNifCifAsync(nifCif);
             if (clienteConEseNif != null && clienteConEseNif.Id != cliente.Id)
             {
-                return Conflict($"Ya existe otro cliente con el NIF/CIF '{nifCif}'.");
+                return Problem(detail: $"Ya existe otro cliente con el NIF/CIF '{nifCif}'.",
+                    statusCode: StatusCodes.Status409Conflict, title: "Conflicto");
             }
 
             // DTO → entidad existente (el código no se cambia; el NIF y el estado sí)
@@ -129,10 +134,11 @@ namespace DistribuidoraApi.Controllers
             var desactivado = await _clienteRepository.DesactivarClienteAsync(codigo);
             if (!desactivado)
             {
-                return NotFound($"No existe ningún cliente con el código '{codigo}'.");
+                return Problem(detail: $"No existe ningún cliente con el código '{codigo}'.",
+                    statusCode: StatusCodes.Status404NotFound, title: "No encontrado");
             }
 
-            return Ok($"Se ha dado de baja el cliente {codigo} correctamente.");
+            return NoContent();   // 204: dado de baja correctamente
         }
     }
 }

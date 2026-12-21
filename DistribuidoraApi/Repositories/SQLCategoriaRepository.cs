@@ -52,5 +52,10 @@ namespace DistribuidoraApi.Repositories
         {
             return DeleteCategoriaAsync(categoria);
         }
+
+        public async Task<bool> TieneProductosAsync(string codigoCategoria)
+        {
+            return await _dbContext.Productos.AnyAsync(p => p.CodigoCategoria == codigoCategoria);
+        }
     }
 }

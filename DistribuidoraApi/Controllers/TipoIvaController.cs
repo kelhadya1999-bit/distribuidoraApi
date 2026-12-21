@@ -40,7 +40,8 @@ namespace DistribuidoraApi.Controllers
             var tipoIva = await _tipoIvaRepository.GetTipoIvaByCodigoAsync(codigo);
             if (tipoIva == null)
             {
-                return NotFound($"No existe ningún tipo de IVA con el código '{codigo}'.");
+                return Problem(detail: $"No existe ningún tipo de IVA con el código '{codigo}'.",
+                    statusCode: StatusCodes.Status404NotFound, title: "No encontrado");
             }
 
             return Ok(_mapper.Map<TipoIvaResponseDTO>(tipoIva));
@@ -55,7 +56,8 @@ namespace DistribuidoraApi.Controllers
             // El código no puede estar repetido
             if (await _tipoIvaRepository.GetTipoIvaByCodigoAsync(codigo) != null)
             {
-                return Conflict($"Ya existe un tipo de IVA con el código '{codigo}'.");
+                return Problem(detail: $"Ya existe un tipo de IVA con el código '{codigo}'.",
+                    statusCode: StatusCodes.Status409Conflict, title: "Conflicto");
             }
 
             // DTO de entrada → entidad + valores normalizados
@@ -79,7 +81,8 @@ namespace DistribuidoraApi.Controllers
             var tipoIva = await _tipoIvaRepository.GetTipoIvaByCodigoAsync(codigo);
             if (tipoIva == null)
             {
-                return NotFound($"No existe ningún tipo de IVA con el código '{codigo}'.");
+                return Problem(detail: $"No existe ningún tipo de IVA con el código '{codigo}'.",
+                    statusCode: StatusCodes.Status404NotFound, title: "No encontrado");
             }
 
             // Se modifica el objeto que YA está cargado (el código no se cambia)
@@ -100,19 +103,22 @@ namespace DistribuidoraApi.Controllers
             // El tipo por defecto no se puede borrar
             if (codigo == TipoIvaPorDefecto)
             {
-                return BadRequest($"El tipo de IVA '{TipoIvaPorDefecto}' es el tipo por defecto y no se puede eliminar.");
+                return Problem(detail: $"El tipo de IVA '{TipoIvaPorDefecto}' es el tipo por defecto y no se puede eliminar.",
+                    statusCode: StatusCodes.Status400BadRequest, title: "Solicitud no válida");
             }
 
             var tipoIva = await _tipoIvaRepository.GetTipoIvaByCodigoAsync(codigo);
             if (tipoIva == null)
             {
-                return NotFound($"No existe ningún tipo de IVA con el código '{codigo}'.");
+                return Problem(detail: $"No existe ningún tipo de IVA con el código '{codigo}'.",
+                    statusCode: StatusCodes.Status404NotFound, title: "No encontrado");
             }
 
-            // No se puede borrar si algún producto lo usa
+            // No se puede borrar si lo usa algún producto o alguna línea de pedido
             if (await _tipoIvaRepository.HasProductosAsync(codigo))
             {
-                return Conflict($"El tipo de IVA '{codigo}' lo usan uno o más productos y no se puede eliminar.");
+                return Problem(detail: $"El tipo de IVA '{codigo}' está en uso (productos o pedidos) y no se puede eliminar.",
+                    statusCode: StatusCodes.Status409Conflict, title: "Conflicto");
             }
 
             await _tipoIvaRepository.DeleteTipoIvaAsync(tipoIva);

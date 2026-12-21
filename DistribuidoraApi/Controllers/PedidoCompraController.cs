@@ -30,76 +30,41 @@ namespace DistribuidoraApi.Controllers
         [HttpGet("{numero}")]
         public async Task<IActionResult> GetByNumero(string numero)
         {
-            try
-            {
-                var pedido = await _pedidoCompraService.GetByNumeroAsync(numero);
-                return Ok(_mapper.Map<PedidoCompraResponseDTO>(pedido));
-            }
-            catch (ReglaNegocioException ex)
-            {
-                return StatusCode(ex.CodigoEstado, ex.Message);
-            }
+            var pedido = await _pedidoCompraService.GetByNumeroAsync(numero);
+            return Ok(_mapper.Map<PedidoCompraResponseDTO>(pedido));
         }
 
         // POST: api/pedidocompra
         [HttpPost]
         public async Task<IActionResult> Crear([FromBody] AddPedidoCompraRequestDTO addPedidoCompraRequestDTO)
         {
-            try
-            {
-                var pedido = await _pedidoCompraService.CrearAsync(addPedidoCompraRequestDTO);
-                var pedidoDTO = _mapper.Map<PedidoCompraResponseDTO>(pedido);
-                return CreatedAtAction(nameof(GetByNumero), new { numero = pedido.Numero }, pedidoDTO);
-            }
-            catch (ReglaNegocioException ex)
-            {
-                return StatusCode(ex.CodigoEstado, ex.Message);
-            }
+            var pedido = await _pedidoCompraService.CrearAsync(addPedidoCompraRequestDTO);
+            var pedidoDTO = _mapper.Map<PedidoCompraResponseDTO>(pedido);
+            return CreatedAtAction(nameof(GetByNumero), new { numero = pedido.Numero }, pedidoDTO);
         }
 
         // POST: api/pedidocompra/{numero}/confirmar
         [HttpPost("{numero}/confirmar")]
         public async Task<IActionResult> Confirmar(string numero)
         {
-            try
-            {
-                var pedido = await _pedidoCompraService.ConfirmarAsync(numero);
-                return Ok(_mapper.Map<PedidoCompraResponseDTO>(pedido));
-            }
-            catch (ReglaNegocioException ex)
-            {
-                return StatusCode(ex.CodigoEstado, ex.Message);
-            }
+            var pedido = await _pedidoCompraService.ConfirmarAsync(numero);
+            return Ok(_mapper.Map<PedidoCompraResponseDTO>(pedido));
         }
 
         // POST: api/pedidocompra/{numero}/recibir
         [HttpPost("{numero}/recibir")]
         public async Task<IActionResult> Recibir(string numero)
         {
-            try
-            {
-                var pedido = await _pedidoCompraService.RecibirAsync(numero);
-                return Ok(_mapper.Map<PedidoCompraResponseDTO>(pedido));
-            }
-            catch (ReglaNegocioException ex)
-            {
-                return StatusCode(ex.CodigoEstado, ex.Message);
-            }
+            var pedido = await _pedidoCompraService.RecibirAsync(numero);
+            return Ok(_mapper.Map<PedidoCompraResponseDTO>(pedido));
         }
 
         // POST: api/pedidocompra/{numero}/cancelar
         [HttpPost("{numero}/cancelar")]
         public async Task<IActionResult> Cancelar(string numero)
         {
-            try
-            {
-                var pedido = await _pedidoCompraService.CancelarAsync(numero);
-                return Ok(_mapper.Map<PedidoCompraResponseDTO>(pedido));
-            }
-            catch (ReglaNegocioException ex)
-            {
-                return StatusCode(ex.CodigoEstado, ex.Message);
-            }
+            var pedido = await _pedidoCompraService.CancelarAsync(numero);
+            return Ok(_mapper.Map<PedidoCompraResponseDTO>(pedido));
         }
     }
 }

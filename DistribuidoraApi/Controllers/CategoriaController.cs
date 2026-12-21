@@ -43,7 +43,8 @@ namespace DistribuidoraApi.Controllers
             var categoria = await _categoriaRepository.GetCategoriaByCodigoAsync(codigo);
             if (categoria == null)
             {
-                return NotFound($"No existe ninguna categoría con el código '{codigo}'.");
+                return Problem(detail: $"No existe ninguna categoría con el código '{codigo}'.",
+                    statusCode: StatusCodes.Status404NotFound, title: "No encontrado");
             }
 
             var categoriaDTO = _mapper.Map<CategoriaResponseDTO>(categoria);
@@ -60,7 +61,8 @@ namespace DistribuidoraApi.Controllers
             // El código no puede estar repetido
             if (await _categoriaRepository.GetCategoriaByCodigoAsync(codigo) != null)
             {
-                return Conflict($"Ya existe una categoría con el código '{codigo}'.");
+                return Problem(detail: $"Ya existe una categoría con el código '{codigo}'.",
+                    statusCode: StatusCodes.Status409Conflict, title: "Conflicto");
             }
 
             // DTO de entrada → entidad + valores normalizados
@@ -85,7 +87,8 @@ namespace DistribuidoraApi.Controllers
             var categoria = await _categoriaRepository.GetCategoriaByCodigoAsync(codigo);
             if (categoria == null)
             {
-                return NotFound($"No existe ninguna categoría con el código '{codigo}'.");
+                return Problem(detail: $"No existe ninguna categoría con el código '{codigo}'.",
+                    statusCode: StatusCodes.Status404NotFound, title: "No encontrado");
             }
 
             // Solo se actualiza el nombre: el código es clave alternativa y no se puede modificar
@@ -106,20 +109,23 @@ namespace DistribuidoraApi.Controllers
             // La categoría por defecto no se puede borrar
             if (codigo == CategoriaPorDefecto)
             {
-                return BadRequest($"La categoría '{CategoriaPorDefecto}' es la categoría por defecto y no se puede eliminar.");
+                return Problem(detail: $"La categoría '{CategoriaPorDefecto}' es la categoría por defecto y no se puede eliminar.",
+                    statusCode: StatusCodes.Status400BadRequest, title: "Solicitud no válida");
             }
 
             var categoria = await _categoriaRepository.GetCategoriaByCodigoAsync(codigo);
             if (categoria == null)
             {
-                return NotFound($"No existe ninguna categoría con el código '{codigo}'.");
+                return Problem(detail: $"No existe ninguna categoría con el código '{codigo}'.",
+                    statusCode: StatusCodes.Status404NotFound, title: "No encontrado");
             }
 
             // No se puede borrar si tiene productos asociados
-            //if (await _categoriaRepository.TieneProductosAsync(codigo))
-            //{
-            //    return Conflict($"La categoría '{codigo}' tiene productos asociados y no se puede eliminar.");
-            //}
+            if (await _categoriaRepository.TieneProductosAsync(codigo))
+            {
+                return Problem(detail: $"La categoría '{codigo}' tiene productos asociados y no se puede eliminar.",
+                    statusCode: StatusCodes.Status409Conflict, title: "Conflicto");
+            }
 
             await _categoriaRepository.DeleteCategoriaAsync(categoria);
 

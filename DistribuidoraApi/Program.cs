@@ -1,5 +1,6 @@
 using DistribuidoraApi.Data;
 using DistribuidoraApi.Mapping;
+using DistribuidoraApi.Middlewares;
 using DistribuidoraApi.Repositories;
 using DistribuidoraApi.Services;
 using Microsoft.EntityFrameworkCore;
@@ -32,7 +33,13 @@ builder.Services.AddScoped<IMovimientoStockRepository, SQLMovimientoStockReposit
 builder.Services.AddScoped<IPedidoVentaService, PedidoVentaService>();
 builder.Services.AddScoped<IPedidoCompraService, PedidoCompraService>();
 
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ReglaNegocioExceptionHandler>();
+builder.Services.AddExceptionHandler<ErrorGeneralExceptionHandler>();
+
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

@@ -50,7 +50,9 @@ namespace DistribuidoraApi.Repositories
         //comprobar si un tipo de iva tiene algunos productos asociados
         public async Task<bool> HasProductosAsync(string codigoIva)
         {
-            return await _context.Productos.AnyAsync(p => p.TipoIva.CodigoIva == codigoIva);
+            return await _context.Productos.AnyAsync(p => p.CodigoIva == codigoIva)
+                || await _context.LineasPedidoVenta.AnyAsync(l => l.CodigoIva == codigoIva)
+                || await _context.LineasPedidoCompra.AnyAsync(l => l.CodigoIva == codigoIva);
         }
 
     }

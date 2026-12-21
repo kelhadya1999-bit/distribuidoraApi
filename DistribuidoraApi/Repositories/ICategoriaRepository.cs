@@ -19,5 +19,7 @@ namespace DistribuidoraApi.Repositories
 
         //eliminar un objeto en concreto
         Task DeleteCategoriaAsync(Categoria categoria);
+
+        Task<bool> TieneProductosAsync(string codigoCategoria);
     }
 }

@@ -2,7 +2,6 @@
 using DistribuidoraApi.Models.Domain;
 using DistribuidoraApi.Models.DTO;
 using DistribuidoraApi.Repositories;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DistribuidoraApi.Controllers
@@ -14,33 +13,42 @@ namespace DistribuidoraApi.Controllers
         private readonly IUnidadMedidaRepository _unidadMedidaRepository;
         private readonly IMapper _mapper;
 
+        // Unidad de medida por defecto de los productos: no se puede borrar
+        private const string UnidadPorDefecto = "UD";
+
         public UnidadMedidaController(IUnidadMedidaRepository unidadMedidaRepository, IMapper mapper)
         {
             _unidadMedidaRepository = unidadMedidaRepository;
             _mapper = mapper;
         }
 
+        // GET: api/unidadmedida
         [HttpGet]
         public async Task<IActionResult> GetUnidadMedidas()
         {
-            var unidadMedidas = await _unidadMedidaRepository.GetAllUnidadesMedidaAsync();
-            var unidadMedidasDTO = unidadMedidas.Select(u => _mapper.Map<UnidadMedidaResponseDTO>(u));
-            return Ok(unidadMedidasDTO);
+            var unidadesMedida = await _unidadMedidaRepository.GetAllUnidadesMedidaAsync();
+            return Ok(_mapper.Map<List<UnidadMedidaResponseDTO>>(unidadesMedida));
         }
 
+        // GET: api/unidadmedida/{codigoMedida}
         [HttpGet("{codigoMedida}")]
         public async Task<IActionResult> GetUnidadMedida(string codigoMedida)
         {
-            var unidadMedida = await _unidadMedidaRepository.GetUnidadMedidaByCodigoAsync(codigoMedida);
+            var codigo = codigoMedida.Trim().ToUpperInvariant();
+
+            var unidadMedida = await _unidadMedidaRepository.GetUnidadMedidaByCodigoAsync(codigo);
             if (unidadMedida == null)
             {
-                return NotFound();
+                return Problem(detail: $"No existe ninguna unidad de medida con el código '{codigo}'.",
+                    statusCode: StatusCodes.Status404NotFound, title: "No encontrado");
             }
-            var unidadMedidaDTO = _mapper.Map<UnidadMedidaResponseDTO>(unidadMedida);
-            return Ok(unidadMedidaDTO);
+
+            return Ok(_mapper.Map<UnidadMedidaResponseDTO>(unidadMedida));
         }
+
+        // POST: api/unidadmedida
         [HttpPost]
-        public async Task<IActionResult> AddUnidadMedida(AddUnidadMedidaRequestDTO addUnidadMedidaRequestDTO)
+        public async Task<IActionResult> AddUnidadMedida([FromBody] AddUnidadMedidaRequestDTO addUnidadMedidaRequestDTO)
         {
             // Normalizar el código (mayúsculas, sin espacios)
             var codigo = addUnidadMedidaRequestDTO.CodigoMedida.Trim().ToUpperInvariant();
@@ -48,7 +56,8 @@ namespace DistribuidoraApi.Controllers
             // El código no puede estar repetido
             if (await _unidadMedidaRepository.GetUnidadMedidaByCodigoAsync(codigo) != null)
             {
-                return Conflict($"Ya existe una unidad de medida con el código '{codigo}'.");
+                return Problem(detail: $"Ya existe una unidad de medida con el código '{codigo}'.",
+                    statusCode: StatusCodes.Status409Conflict, title: "Conflicto");
             }
 
             // DTO de entrada → entidad + valores normalizados
@@ -65,16 +74,15 @@ namespace DistribuidoraApi.Controllers
 
         // PUT: api/unidadmedida/{codigoMedida}
         [HttpPut("{codigoMedida}")]
-        public async Task<IActionResult> UpdateUnidadMedida(string codigoMedida, UpdateUnidadMedidaRequestDTO updateUnidadMedidaRequestDTO)
+        public async Task<IActionResult> UpdateUnidadMedida(string codigoMedida, [FromBody] UpdateUnidadMedidaRequestDTO updateUnidadMedidaRequestDTO)
         {
-            // Normalizar el código de la URL
             var codigo = codigoMedida.Trim().ToUpperInvariant();
 
-            // Comprobar que existe
             var unidadMedida = await _unidadMedidaRepository.GetUnidadMedidaByCodigoAsync(codigo);
             if (unidadMedida == null)
             {
-                return NotFound($"No existe ninguna unidad de medida con el código '{codigo}'.");
+                return Problem(detail: $"No existe ninguna unidad de medida con el código '{codigo}'.",
+                    statusCode: StatusCodes.Status404NotFound, title: "No encontrado");
             }
 
             // Solo se actualiza el nombre (el código no se puede cambiar)
@@ -83,35 +91,34 @@ namespace DistribuidoraApi.Controllers
 
             await _unidadMedidaRepository.UpdateUnidadMedidaAsync(unidadMedida);
 
-            // Devolver la unidad actualizada (igual que en productos y categorías)
-            var unidadMedidaDTO = _mapper.Map<UnidadMedidaResponseDTO>(unidadMedida);
-            return Ok(unidadMedidaDTO);
+            return Ok(_mapper.Map<UnidadMedidaResponseDTO>(unidadMedida));
         }
 
         // DELETE: api/unidadmedida/{codigoMedida}
         [HttpDelete("{codigoMedida}")]
         public async Task<IActionResult> DeleteUnidadMedida(string codigoMedida)
         {
-            // Normalizar el código de la URL
             var codigo = codigoMedida.Trim().ToUpperInvariant();
 
             // La unidad por defecto no se puede borrar
-            if (codigo == "UD")
+            if (codigo == UnidadPorDefecto)
             {
-                return BadRequest("La unidad 'UD' es la unidad de medida por defecto y no se puede eliminar.");
+                return Problem(detail: $"La unidad '{UnidadPorDefecto}' es la unidad de medida por defecto y no se puede eliminar.",
+                    statusCode: StatusCodes.Status400BadRequest, title: "Solicitud no válida");
             }
 
-            // Comprobar que existe
             var unidadMedida = await _unidadMedidaRepository.GetUnidadMedidaByCodigoAsync(codigo);
             if (unidadMedida == null)
             {
-                return NotFound($"No existe ninguna unidad de medida con el código '{codigo}'.");
+                return Problem(detail: $"No existe ninguna unidad de medida con el código '{codigo}'.",
+                    statusCode: StatusCodes.Status404NotFound, title: "No encontrado");
             }
 
             // No se puede borrar si algún producto la usa
             if (await _unidadMedidaRepository.TieneProductosAsync(codigo))
             {
-                return Conflict($"La unidad de medida '{codigo}' la usan uno o más productos y no se puede eliminar.");
+                return Problem(detail: $"La unidad de medida '{codigo}' la usan uno o más productos y no se puede eliminar.",
+                    statusCode: StatusCodes.Status409Conflict, title: "Conflicto");
             }
 
             await _unidadMedidaRepository.DeleteUnidadMedidaAsync(codigo);

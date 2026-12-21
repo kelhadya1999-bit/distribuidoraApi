@@ -40,7 +40,8 @@ namespace DistribuidoraApi.Controllers
             var proveedor = await _proveedorRepository.GetProveedorByCodigoAsync(codigo);
             if (proveedor == null)
             {
-                return NotFound($"No existe ningún proveedor con el código '{codigo}'.");
+                return Problem(detail: $"No existe ningún proveedor con el código '{codigo}'.",
+                    statusCode: StatusCodes.Status404NotFound, title: "No encontrado");
             }
 
             var proveedorDTO = _mapper.Map<ProveedorResponseDTO>(proveedor);
@@ -58,13 +59,15 @@ namespace DistribuidoraApi.Controllers
             // El código no puede estar repetido
             if (await _proveedorRepository.GetProveedorByCodigoAsync(codigo) != null)
             {
-                return Conflict($"Ya existe un proveedor con el código '{codigo}'.");
+                return Problem(detail: $"Ya existe un proveedor con el código '{codigo}'.",
+                    statusCode: StatusCodes.Status409Conflict, title: "Conflicto");
             }
 
             // El NIF/CIF no puede estar repetido
             if (await _proveedorRepository.GetProveedorByNifCifAsync(nifCif) != null)
             {
-                return Conflict($"Ya existe un proveedor con el NIF/CIF '{nifCif}'.");
+                return Problem(detail: $"Ya existe un proveedor con el NIF/CIF '{nifCif}'.",
+                    statusCode: StatusCodes.Status409Conflict, title: "Conflicto");
             }
 
             // DTO de entrada → entidad + valores normalizados
@@ -91,7 +94,8 @@ namespace DistribuidoraApi.Controllers
             var proveedor = await _proveedorRepository.GetProveedorByCodigoAsync(codigo);
             if (proveedor == null)
             {
-                return NotFound($"No existe ningún proveedor con el código '{codigo}'.");
+                return Problem(detail: $"No existe ningún proveedor con el código '{codigo}'.",
+                    statusCode: StatusCodes.Status404NotFound, title: "No encontrado");
             }
 
             // Normalizar el NIF/CIF igual que en el POST
@@ -101,7 +105,8 @@ namespace DistribuidoraApi.Controllers
             var proveedorConEseNif = await _proveedorRepository.GetProveedorByNifCifAsync(nifCif);
             if (proveedorConEseNif != null && proveedorConEseNif.Id != proveedor.Id)
             {
-                return Conflict($"Ya existe otro proveedor con el NIF/CIF '{nifCif}'.");
+                return Problem(detail: $"Ya existe otro proveedor con el NIF/CIF '{nifCif}'.",
+                    statusCode: StatusCodes.Status409Conflict, title: "Conflicto");
             }
 
             // DTO → entidad existente (el código no se cambia; el NIF y el estado sí)
@@ -115,20 +120,20 @@ namespace DistribuidoraApi.Controllers
             return Ok(proveedorDTO);
         }
 
-        // DELETE: api/proveedor/{codigoProveedor}
+        // DELETE: api/proveedor/{codigoProveedor}  (baja lógica: Activo = false)
         [HttpDelete("{codigoProveedor}")]
         public async Task<IActionResult> DeleteProveedor(string codigoProveedor)
         {
             var codigo = codigoProveedor.Trim().ToUpperInvariant();
 
-            // Baja lógica: el repositorio pone Activo = false
             var desactivado = await _proveedorRepository.DesactivarProveedorAsync(codigo);
             if (!desactivado)
             {
-                return NotFound($"No existe ningún proveedor con el código '{codigo}'.");
+                return Problem(detail: $"No existe ningún proveedor con el código '{codigo}'.",
+                    statusCode: StatusCodes.Status404NotFound, title: "No encontrado");
             }
 
-            return Ok($"Se ha dado de baja el proveedor {codigo} correctamente.");
+            return NoContent();   // 204: dado de baja correctamente
         }
     }
 }
