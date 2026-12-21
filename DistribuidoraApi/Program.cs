@@ -3,8 +3,11 @@ using DistribuidoraApi.Mapping;
 using DistribuidoraApi.Middlewares;
 using DistribuidoraApi.Repositories;
 using DistribuidoraApi.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,6 +47,29 @@ builder.Services.Configure<IdentityOptions>(options =>
     options.User.RequireUniqueEmail = true;
 });
 
+// ── Autenticación JWT ──
+var jwtKey = builder.Configuration["Jwt:Key"]
+    ?? throw new InvalidOperationException("Falta la clave 'Jwt:Key' (configúrala en User Secrets).");
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+            ClockSkew = TimeSpan.FromMinutes(1)   // margen de reloj al comprobar la caducidad
+        };
+    });
+
+// Servicio que genera los tokens
+builder.Services.AddScoped<ITokenService, TokenService>();
+
 // ── Repositorios ──
 builder.Services.AddScoped<IProductoRepository, SQLProductoRepository>();
 builder.Services.AddScoped<ICategoriaRepository, SQLCategoriaRepository>();
@@ -70,6 +96,9 @@ builder.Services.AddExceptionHandler<ErrorGeneralExceptionHandler>();
 
 var app = builder.Build();
 
+// Crear el administrador inicial (si no existe)
+await SeedIdentity.CrearAdminInicialAsync(app.Services, app.Configuration);
+
 //PIPELINE (cada petición pasa por estas capas en orden)
 // Captura los errores de todas las capas siguientes: tiene que ir la primera
 app.UseExceptionHandler();
@@ -81,6 +110,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();   // ¿quién eres? (lee y valida el token)
+app.UseAuthorization();    // ¿qué puedes hacer? (comprueba los roles)
 
 app.UseAuthorization();
 
