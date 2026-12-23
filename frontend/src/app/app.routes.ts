@@ -11,7 +11,11 @@ export const routes: Routes = [
     component: MainLayout,
     canActivate: [authGuard],     // el guard protege el diseño y todas sus hijas
     children: [
-      { path: '', component: Inicio }
+      { path: '', component: Inicio },
+      {
+        path: 'productos',
+        loadComponent: () => import('./features/productos/producto-list/producto-list').then(m => m.ProductoList)
+      }
       // A3: { path: 'productos', loadComponent: () => import(...) }
     ]
   },
