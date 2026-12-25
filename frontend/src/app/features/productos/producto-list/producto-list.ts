@@ -1,20 +1,28 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
 import { ProductoService } from '../../../core/services/producto.service';
 import { CategoriaService } from '../../../core/services/categoria.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { PagedResult, Producto, ProductoFiltros } from '../../../core/models/producto.models';
 import { Categoria } from '../../../core/models/categoria.models';
+import { mensajeError } from '../../../core/utils/api-error';
 
 @Component({
   selector: 'app-producto-list',
-  imports: [FormsModule, DecimalPipe],
+  imports: [FormsModule, DecimalPipe, RouterLink],
   templateUrl: './producto-list.html',
   styleUrl: './producto-list.scss'
 })
 export class ProductoList implements OnInit {
   private productoService = inject(ProductoService);
   private categoriaService = inject(CategoriaService);
+  private auth = inject(AuthService);
+
+  // Solo Admin y Almacen pueden crear o modificar productos
+  puedeEditar = this.auth.tieneRol('Admin', 'Almacen');
 
   resultado = signal<PagedResult<Producto> | null>(null);
   categorias = signal<Categoria[]>([]);
@@ -47,8 +55,8 @@ export class ProductoList implements OnInit {
         this.resultado.set(r);
         this.cargando.set(false);
       },
-      error: e => {
-        this.error.set(e.error?.detail ?? 'No se han podido cargar los productos.');
+      error: (e: HttpErrorResponse) => {
+        this.error.set(mensajeError(e, 'No se han podido cargar los productos.'));
         this.cargando.set(false);
       }
     });

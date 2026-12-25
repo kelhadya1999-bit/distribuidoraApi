@@ -15,8 +15,15 @@ export const routes: Routes = [
       {
         path: 'productos',
         loadComponent: () => import('./features/productos/producto-list/producto-list').then(m => m.ProductoList)
+      },
+      {
+        path: 'productos/nuevo',
+        loadComponent: () => import('./features/productos/producto-form/producto-form').then(m => m.ProductoForm)
+      },
+      {
+        path: 'productos/:codigo',
+        loadComponent: () => import('./features/productos/producto-form/producto-form').then(m => m.ProductoForm)
       }
-      // A3: { path: 'productos', loadComponent: () => import(...) }
     ]
   },
   { path: '**', redirectTo: '' }

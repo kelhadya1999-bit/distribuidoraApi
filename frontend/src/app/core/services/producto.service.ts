@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { PagedResult, Producto, ProductoFiltros } from '../models/producto.models';
+import { PagedResult, Producto, ProductoAlta, ProductoFiltros, ProductoModificacion } from '../models/producto.models';
 
 @Injectable({ providedIn: 'root' })
 export class ProductoService {
@@ -18,5 +18,20 @@ export class ProductoService {
       }
     }
     return this.http.get<PagedResult<Producto>>(this.url, { params });
+  }
+  getProducto(codigo: string): Observable<Producto> {
+    return this.http.get<Producto>(`${this.url}/codigo/${encodeURIComponent(codigo)}`);
+  }
+
+  crear(producto: ProductoAlta): Observable<Producto> {
+    return this.http.post<Producto>(this.url, producto);
+  }
+
+  modificar(codigo: string, producto: ProductoModificacion): Observable<Producto> {
+    return this.http.put<Producto>(`${this.url}/${encodeURIComponent(codigo)}`, producto);
+  }
+
+  darDeBaja(codigo: string): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${encodeURIComponent(codigo)}`);
   }
 }

@@ -9,6 +9,7 @@ namespace DistribuidoraApi.Models.DTO
         public string CodigoProducto { get; set; } = string.Empty;
         public string Nombre { get; set; } = string.Empty;
         public string? Descripcion { get; set; }
+        public decimal PrecioCompra { get; set; }
         public decimal PrecioVenta { get; set; }
         public decimal StockActual { get; set; }
         public decimal StockMinimo { get; set; }
