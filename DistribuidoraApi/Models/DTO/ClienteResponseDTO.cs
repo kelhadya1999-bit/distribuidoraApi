@@ -1,4 +1,6 @@
-﻿namespace DistribuidoraApi.Models.DTO
+﻿using DistribuidoraApi.Models.Domain;
+
+namespace DistribuidoraApi.Models.DTO
 {
     public class ClienteResponseDTO
     {
@@ -10,5 +12,6 @@
         public string? Telefono { get; set; }
         public string? Direccion { get; set; }
         public bool Activo { get; set; }
+        public RegimenIva RegimenIva { get; set; }
     }
 }
