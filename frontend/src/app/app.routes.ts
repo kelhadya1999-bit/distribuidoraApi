@@ -23,6 +23,18 @@ export const routes: Routes = [
       {
         path: 'productos/:codigo',
         loadComponent: () => import('./features/productos/producto-form/producto-form').then(m => m.ProductoForm)
+      },
+      {
+        path: 'clientes',
+        loadComponent: () => import('./features/clientes/cliente-list/cliente-list').then(m => m.ClienteList)
+      },
+      {
+        path: 'clientes/nuevo',
+        loadComponent: () => import('./features/clientes/cliente-form/cliente-form').then(m => m.ClienteForm)
+      },
+      {
+        path: 'clientes/:codigo',
+        loadComponent: () => import('./features/clientes/cliente-form/cliente-form').then(m => m.ClienteForm)
       }
     ]
   },
