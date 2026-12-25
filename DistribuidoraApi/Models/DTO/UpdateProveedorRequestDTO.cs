@@ -1,5 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using DistribuidoraApi.Models.Domain;
 using DistribuidoraApi.Validations;
+using System.ComponentModel.DataAnnotations;
 
 namespace DistribuidoraApi.Models.DTO
 {
@@ -25,5 +26,7 @@ namespace DistribuidoraApi.Models.DTO
         public string? Direccion { get; set; }
 
         public bool Activo { get; set; } = true;
+
+        public RegimenIva RegimenIva { get; set; } = RegimenIva.General;
     }
 }
