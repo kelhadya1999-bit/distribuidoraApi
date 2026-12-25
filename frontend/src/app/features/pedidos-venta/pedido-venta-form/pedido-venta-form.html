@@ -1,0 +1,108 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Nuevo pedido de venta</h1>
+  <a routerLink="/pedidos-venta" class="btn btn-outline-secondary btn-sm">Volver</a>
+</div>
+
+@if (error()) {
+<div class="alert alert-danger">{{ error() }}</div>
+}
+
+<form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+  <!-- Cabecera -->
+  <div class="card card-body mb-3">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Cliente *</label>
+        <select class="form-select" formControlName="codigoCliente"
+                [class.is-invalid]="form.controls.codigoCliente.invalid && form.controls.codigoCliente.touched">
+          <option value="">Selecciona un cliente…</option>
+          @for (c of clientes(); track c.codigoCliente) {
+          <option [value]="c.codigoCliente">{{ c.codigoCliente }} · {{ c.razonSocial }}</option>
+          }
+        </select>
+        <div class="invalid-feedback">Selecciona un cliente.</div>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Fecha</label>
+        <input type="date" class="form-control" formControlName="fecha">
+      </div>
+
+      <div class="col-12">
+        <label class="form-label">Observaciones</label>
+        <input class="form-control" formControlName="observaciones">
+      </div>
+    </div>
+  </div>
+
+  <!-- Líneas -->
+  <div class="card card-body mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h2 class="h6 mb-0">Líneas</h2>
+      <button type="button" class="btn btn-outline-primary btn-sm" (click)="anadirLinea()">+ Añadir línea</button>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="min-width: 16rem;">Producto</th>
+            <th style="width: 8rem;">Cantidad</th>
+            <th style="width: 9rem;">Precio (€)</th>
+            <th style="width: 7rem;">Dto. %</th>
+            <th class="text-end" style="width: 8rem;">Base</th>
+            <th style="width: 3rem;"></th>
+          </tr>
+        </thead>
+        <tbody formArrayName="lineas">
+          @for (linea of lineas.controls; track linea; let i = $index) {
+          <tr [formGroupName]="i">
+            <td>
+              <select class="form-select form-select-sm" formControlName="codigoProducto"
+                      (change)="alElegirProducto(i)" [class.is-invalid]="invalidoLinea(i, 'codigoProducto')">
+                <option value="">Selecciona…</option>
+                @for (p of productos(); track p.codigoProducto) {
+                <option [value]="p.codigoProducto">{{ p.codigoProducto }} · {{ p.nombre }} (stock {{ p.stockActual | number:'1.0-3' }})</option>
+                }
+              </select>
+            </td>
+            <td>
+              <input type="number" step="0.001" class="form-control form-control-sm" formControlName="cantidad"
+                     [class.is-invalid]="invalidoLinea(i, 'cantidad')">
+            </td>
+            <td>
+              <input type="number" step="0.01" class="form-control form-control-sm" formControlName="precioUnitario">
+            </td>
+            <td>
+              <input type="number" step="0.01" class="form-control form-control-sm" formControlName="porcentajeDescuento"
+                     [class.is-invalid]="invalidoLinea(i, 'porcentajeDescuento')">
+            </td>
+            <td class="text-end">{{ baseLinea(i) | number:'1.2-2' }} €</td>
+            <td>
+              <button type="button" class="btn btn-outline-danger btn-sm" title="Quitar línea"
+                      [disabled]="lineas.length === 1" (click)="quitarLinea(i)">
+                ✕
+              </button>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Totales estimados y guardar -->
+  <div class="d-flex justify-content-between align-items-end">
+    <div class="text-muted small">
+      Importes orientativos. Los definitivos se calculan al guardar.
+    </div>
+    <div class="text-end">
+      <div>Base imponible: <strong>{{ baseTotal() | number:'1.2-2' }} €</strong></div>
+      <div>IVA estimado: <strong>{{ ivaEstimado() | number:'1.2-2' }} €</strong></div>
+      <div class="fs-5">Total: <strong>{{ baseTotal() + ivaEstimado() | number:'1.2-2' }} €</strong></div>
+      <button type="submit" class="btn btn-primary mt-2" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando…' : 'Crear pedido' }}
+      </button>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,128 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">
+    Pedido {{ pedido()?.numero }}
+    @if (pedido(); as p) {
+    <app-estado-badge class="ms-2" [estado]="p.estado" />
+    }
+  </h1>
+  <a routerLink="/pedidos-venta" class="btn btn-outline-secondary btn-sm">Volver</a>
+</div>
+
+@if (error()) {
+<div class="alert alert-danger">{{ error() }}</div>
+}
+@if (mensaje()) {
+<div class="alert alert-success">{{ mensaje() }}</div>
+}
+
+@if (pedido(); as p) {
+<!-- Cabecera -->
+<div class="card card-body mb-3">
+  <div class="row">
+    <div class="col-md-3"><span class="text-muted small d-block">Fecha</span>{{ p.fecha | date:'dd/MM/yyyy' }}</div>
+    <div class="col-md-5"><span class="text-muted small d-block">Cliente</span>{{ p.codigoCliente }} · {{ p.razonSocialCliente }}</div>
+    <div class="col-md-4"><span class="text-muted small d-block">Régimen de IVA</span>{{ p.regimenIva }}</div>
+    @if (p.observaciones) {
+    <div class="col-12 mt-2"><span class="text-muted small d-block">Observaciones</span>{{ p.observaciones }}</div>
+    }
+  </div>
+</div>
+
+<!-- Líneas -->
+<div class="table-responsive mb-3">
+  <table class="table table-sm align-middle">
+    <thead class="table-light">
+      <tr>
+        <th>Producto</th>
+        <th class="text-end">Cantidad</th>
+        <th class="text-end">Precio</th>
+        <th class="text-end">Dto. %</th>
+        <th class="text-end">Base</th>
+        <th class="text-end">IVA %</th>
+        <th class="text-end">Rec. %</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (l of p.lineas; track $index) {
+      <tr>
+        <td>{{ l.codigoProducto }} · {{ l.nombreProducto }}</td>
+        <td class="text-end">{{ l.cantidad | number:'1.0-3' }}</td>
+        <td class="text-end">{{ l.precioUnitario | number:'1.2-2' }} €</td>
+        <td class="text-end">{{ l.porcentajeDescuento | number:'1.0-2' }}</td>
+        <td class="text-end">{{ l.baseImponible | number:'1.2-2' }} €</td>
+        <td class="text-end">{{ l.porcentajeIva | number:'1.0-2' }}</td>
+        <td class="text-end">{{ l.porcentajeRecargo | number:'1.0-2' }}</td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<div class="row g-3">
+  <!-- Desglose de IVA (pie de factura) -->
+  <div class="col-md-7">
+    <table class="table table-sm table-bordered">
+      <thead class="table-light">
+        <tr>
+          <th>Tipo</th>
+          <th class="text-end">Base</th>
+          <th class="text-end">% IVA</th>
+          <th class="text-end">Cuota IVA</th>
+          <th class="text-end">% Rec.</th>
+          <th class="text-end">Cuota rec.</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (i of p.impuestos; track $index) {
+        <tr>
+          <td>{{ i.codigoIva }}</td>
+          <td class="text-end">{{ i.baseImponible | number:'1.2-2' }}</td>
+          <td class="text-end">{{ i.porcentajeIva | number:'1.0-2' }}</td>
+          <td class="text-end">{{ i.cuotaIva | number:'1.2-2' }}</td>
+          <td class="text-end">{{ i.porcentajeRecargo | number:'1.0-2' }}</td>
+          <td class="text-end">{{ i.cuotaRecargo | number:'1.2-2' }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Totales -->
+  <div class="col-md-5">
+    <table class="table table-sm">
+      <tbody>
+        <tr><td>Importe bruto</td><td class="text-end">{{ p.importeBruto | number:'1.2-2' }} €</td></tr>
+        <tr><td>Descuento</td><td class="text-end">− {{ p.importeDescuento | number:'1.2-2' }} €</td></tr>
+        <tr><td>Base imponible</td><td class="text-end">{{ p.baseImponible | number:'1.2-2' }} €</td></tr>
+        <tr><td>Cuota IVA</td><td class="text-end">{{ p.cuotaIva | number:'1.2-2' }} €</td></tr>
+        @if (p.cuotaRecargo > 0) {
+        <tr><td>Recargo de equivalencia</td><td class="text-end">{{ p.cuotaRecargo | number:'1.2-2' }} €</td></tr>
+        }
+        <tr class="fw-bold fs-5"><td>Total</td><td class="text-end">{{ p.importeLiquido | number:'1.2-2' }} €</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Acciones según el estado y el rol -->
+<div class="d-flex gap-2 justify-content-end mt-2">
+  @if (puedeCancelar()) {
+  <button class="btn btn-outline-danger" [disabled]="procesando()"
+          (click)="ejecutar('cancelar', '¿Cancelar el pedido? Si estaba confirmado, se devolverá el stock.')">
+    Cancelar pedido
+  </button>
+  }
+  @if (puedeServir()) {
+  <button class="btn btn-success" [disabled]="procesando()"
+          (click)="ejecutar('servir', '¿Marcar el pedido como servido?')">
+    Servir
+  </button>
+  }
+  @if (puedeConfirmar()) {
+  <button class="btn btn-primary" [disabled]="procesando()"
+          (click)="ejecutar('confirmar', '¿Confirmar el pedido? Se descontará el stock.')">
+    Confirmar
+  </button>
+  }
+</div>
+}

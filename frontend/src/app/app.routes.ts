@@ -35,6 +35,18 @@ export const routes: Routes = [
       {
         path: 'clientes/:codigo',
         loadComponent: () => import('./features/clientes/cliente-form/cliente-form').then(m => m.ClienteForm)
+      },
+      {
+        path: 'pedidos-venta',
+        loadComponent: () => import('./features/pedidos-venta/pedido-venta-list/pedido-venta-list').then(m => m.PedidoVentaList)
+      },
+      {
+        path: 'pedidos-venta/nuevo',
+        loadComponent: () => import('./features/pedidos-venta/pedido-venta-form/pedido-venta-form').then(m => m.PedidoVentaForm)
+      },
+      {
+        path: 'pedidos-venta/:numero',
+        loadComponent: () => import('./features/pedidos-venta/pedido-venta-detalle/pedido-venta-detalle').then(m => m.PedidoVentaDetalle)
       }
     ]
   },
