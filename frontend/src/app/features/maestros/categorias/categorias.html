@@ -1,0 +1,49 @@
+<h1 class="h4 mb-3">Categorías</h1>
+
+@if (error()) {
+<div class="alert alert-danger">{{ error() }}</div>
+}
+
+@if (puedeEditar) {
+<form [formGroup]="form" (ngSubmit)="guardar()" novalidate class="card card-body mb-3">
+  <h2 class="h6">{{ editando() ? 'Editar ' + editando() : 'Nueva categoría' }}</h2>
+  <div class="row g-2 align-items-start">
+    <div class="col-md-3">
+      <input class="form-control" placeholder="Código *" formControlName="codigoCategoria"
+             [class.is-invalid]="invalido('codigoCategoria')">
+    </div>
+    <div class="col-md-6">
+      <input class="form-control" placeholder="Nombre *" formControlName="nombre"
+             [class.is-invalid]="invalido('nombre')">
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-primary" [disabled]="guardando()">Guardar</button>
+      @if (editando()) {
+      <button type="button" class="btn btn-outline-secondary" (click)="nueva()">Cancelar</button>
+      }
+    </div>
+  </div>
+</form>
+}
+
+<table class="table table-hover align-middle">
+  <thead class="table-light">
+    <tr><th>Código</th><th>Nombre</th>@if (puedeEditar) {<th></th>}</tr>
+  </thead>
+  <tbody>
+    @for (c of categorias(); track c.codigoCategoria) {
+    <tr>
+      <td>{{ c.codigoCategoria }}</td>
+      <td>{{ c.nombre }}</td>
+      @if (puedeEditar) {
+      <td class="text-end">
+        <button class="btn btn-outline-primary btn-sm me-1" (click)="editar(c)">Editar</button>
+        <button class="btn btn-outline-danger btn-sm" (click)="eliminar(c)">Eliminar</button>
+      </td>
+      }
+    </tr>
+    } @empty {
+    <tr><td colspan="3" class="text-center text-muted py-4">No hay categorías.</td></tr>
+    }
+  </tbody>
+</table>

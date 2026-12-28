@@ -59,6 +59,18 @@ export const routes: Routes = [
       {
         path: 'proveedores/:codigo',
         loadComponent: () => import('./features/proveedores/proveedor-form/proveedor-form').then(m => m.ProveedorForm)
+      },
+      {
+        path: 'categorias',
+        loadComponent: () => import('./features/maestros/categorias/categorias').then(m => m.Categorias)
+      },
+      {
+        path: 'unidades-medida',
+        loadComponent: () => import('./features/maestros/unidades-medida/unidades-medida').then(m => m.UnidadesMedida)
+      },
+      {
+        path: 'tipos-iva',
+        loadComponent: () => import('./features/maestros/tipos-iva/tipos-iva').then(m => m.TiposIva)
       }
     ]
   },

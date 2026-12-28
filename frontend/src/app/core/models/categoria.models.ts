@@ -3,3 +3,8 @@ export interface Categoria {
   codigoCategoria: string;
   nombre: string;
 }
+
+export interface CategoriaAlta {
+  codigoCategoria: string;
+  nombre: string;
+}

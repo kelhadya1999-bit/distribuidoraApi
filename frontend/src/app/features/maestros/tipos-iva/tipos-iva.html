@@ -1,0 +1,69 @@
+<h1 class="h4 mb-3">Tipos de IVA</h1>
+
+@if (error()) {
+<div class="alert alert-danger">{{ error() }}</div>
+}
+
+@if (puedeEditar) {
+<form [formGroup]="form" (ngSubmit)="guardar()" novalidate class="card card-body mb-3">
+  <h2 class="h6">{{ editando() ? 'Editar ' + editando() : 'Nuevo tipo de IVA' }}</h2>
+  <div class="row g-2 align-items-end">
+    <div class="col-md-2">
+      <label class="form-label small">Código *</label>
+      <input class="form-control" formControlName="codigoIva" [class.is-invalid]="invalido('codigoIva')">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small">Descripción *</label>
+      <input class="form-control" formControlName="descripcion" [class.is-invalid]="invalido('descripcion')">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small">% IVA *</label>
+      <input type="number" step="0.01" class="form-control" formControlName="porcentajeIva"
+             [class.is-invalid]="invalido('porcentajeIva')">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small">% Recargo *</label>
+      <input type="number" step="0.01" class="form-control" formControlName="porcentajeRecargo"
+             [class.is-invalid]="invalido('porcentajeRecargo')">
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary" [disabled]="guardando()">Guardar</button>
+      @if (editando()) {
+      <button type="button" class="btn btn-outline-secondary" (click)="nuevo()">Cancelar</button>
+      }
+    </div>
+  </div>
+  <div class="form-text">Cambiar un porcentaje no modifica los pedidos ya creados: guardan su propia copia.</div>
+</form>
+}
+
+<table class="table table-hover align-middle">
+  <thead class="table-light">
+    <tr>
+      <th>Código</th>
+      <th>Descripción</th>
+      <th class="text-end">% IVA</th>
+      <th class="text-end">% Recargo</th>
+      @if (puedeEditar) {
+      <th></th>}
+    </tr>
+  </thead>
+  <tbody>
+    @for (t of tipos(); track t.codigoIva) {
+    <tr>
+      <td>{{ t.codigoIva }}</td>
+      <td>{{ t.descripcion }}</td>
+      <td class="text-end">{{ t.porcentajeIva | number:'1.0-2' }} %</td>
+      <td class="text-end">{{ t.porcentajeRecargo | number:'1.0-2' }} %</td>
+      @if (puedeEditar) {
+      <td class="text-end">
+        <button class="btn btn-outline-primary btn-sm me-1" (click)="editar(t)">Editar</button>
+        <button class="btn btn-outline-danger btn-sm" (click)="eliminar(t)">Eliminar</button>
+      </td>
+      }
+    </tr>
+    } @empty {
+    <tr><td colspan="5" class="text-center text-muted py-4">No hay tipos de IVA.</td></tr>
+    }
+  </tbody>
+</table>

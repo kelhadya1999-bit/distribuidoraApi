@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Categoria } from '../models/categoria.models';
+import { Categoria, CategoriaAlta } from '../models/categoria.models';
 
 @Injectable({ providedIn: 'root' })
 export class CategoriaService {
@@ -11,5 +11,17 @@ export class CategoriaService {
 
   getCategorias(): Observable<Categoria[]> {
     return this.http.get<Categoria[]>(this.url);
+  }
+
+  crear(categoria: CategoriaAlta): Observable<Categoria> {
+    return this.http.post<Categoria>(this.url, categoria);
+  }
+
+  modificar(codigo: string, nombre: string): Observable<Categoria> {
+    return this.http.put<Categoria>(`${this.url}/${encodeURIComponent(codigo)}`, { nombre });
+  }
+
+  eliminar(codigo: string): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${encodeURIComponent(codigo)}`);
   }
 }
