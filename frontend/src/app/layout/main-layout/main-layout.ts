@@ -27,7 +27,7 @@ export class MainLayout {
     { texto: 'Clientes', ruta: '/clientes', roles: [] },
     { texto: 'Proveedores', ruta: '/proveedores', roles: [] },
     { texto: 'Pedidos de venta', ruta: '/pedidos-venta', roles: [] },
-    { texto: 'Pedidos de compra', ruta: '/pedidos-compra', roles: [] },
+    { texto: 'Pedidos de compra', ruta: '/pedidos-compra', roles: ['Admin', 'Almacen']},
     { texto: 'Categorías', ruta: '/categorias', roles: [] },
     { texto: 'Unidades', ruta: '/unidades-medida', roles: [] },
     { texto: 'Tipos de IVA', ruta: '/tipos-iva', roles: [] },

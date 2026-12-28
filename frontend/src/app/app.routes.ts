@@ -61,6 +61,18 @@ export const routes: Routes = [
         loadComponent: () => import('./features/proveedores/proveedor-form/proveedor-form').then(m => m.ProveedorForm)
       },
       {
+        path: 'pedidos-compra',
+        loadComponent: () => import('./features/pedidos-compra/pedido-compra-list/pedido-compra-list').then(m => m.PedidoCompraList)
+      },
+      {
+        path: 'pedidos-compra/nuevo',
+        loadComponent: () => import('./features/pedidos-compra/pedido-compra-form/pedido-compra-form').then(m => m.PedidoCompraForm)
+      },
+      {
+        path: 'pedidos-compra/:numero',
+        loadComponent: () => import('./features/pedidos-compra/pedido-compra-detalle/pedido-compra-detalle').then(m => m.PedidoCompraDetalle)
+      },
+      {
         path: 'categorias',
         loadComponent: () => import('./features/maestros/categorias/categorias').then(m => m.Categorias)
       },

@@ -1,0 +1,116 @@
+<a routerLink="/pedidos-compra" class="btn btn-link px-0 mb-2">← Volver a pedidos de compra</a>
+
+@if (error()) {
+<div class="alert alert-danger">{{ error() }}</div>
+}
+
+@if (pedido(); as p) {
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">
+    Pedido {{ p.numero }} <app-estado-badge [estado]="p.estado" />
+  </h1>
+  <div class="d-flex gap-2">
+    @if (puedeConfirmar()) {
+    <button class="btn btn-primary" [disabled]="procesando()"
+            (click)="ejecutar('confirmar', '¿Confirmar el pedido?')">
+      Confirmar
+    </button>
+    }
+    @if (puedeRecibir()) {
+    <button class="btn btn-success" [disabled]="procesando()"
+            (click)="ejecutar('recibir', '¿Recibir el pedido? Se sumará el stock de los productos.')">
+      Recibir
+    </button>
+    }
+    @if (puedeCancelar()) {
+    <button class="btn btn-outline-danger" [disabled]="procesando()"
+            (click)="ejecutar('cancelar', '¿Cancelar el pedido?')">
+      Cancelar pedido
+    </button>
+    }
+  </div>
+</div>
+
+<div class="card card-body mb-3">
+  <div class="row">
+    <div class="col-md-4"><strong>Proveedor:</strong> {{ p.codigoProveedor }} – {{ p.razonSocialProveedor }}</div>
+    <div class="col-md-3"><strong>Fecha:</strong> {{ p.fecha | date:'dd/MM/yyyy' }}</div>
+    <div class="col-md-5"><strong>Régimen de IVA:</strong> {{ p.regimenIva }}</div>
+  </div>
+  @if (p.observaciones) {
+  <div class="mt-2"><strong>Observaciones:</strong> {{ p.observaciones }}</div>
+  }
+</div>
+
+<h2 class="h6">Líneas</h2>
+<table class="table table-sm align-middle">
+  <thead class="table-light">
+    <tr>
+      <th>Producto</th>
+      <th class="text-end">Cantidad</th>
+      <th class="text-end">Precio</th>
+      <th class="text-end">% Dto.</th>
+      <th class="text-end">Base</th>
+      <th class="text-end">IVA</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (l of p.lineas; track $index) {
+    <tr>
+      <td>{{ l.codigoProducto }} – {{ l.nombreProducto }}</td>
+      <td class="text-end">{{ l.cantidad | number:'1.0-3' }}</td>
+      <td class="text-end">{{ l.precioUnitario | currency:'EUR' }}</td>
+      <td class="text-end">{{ l.porcentajeDescuento | number:'1.0-2' }} %</td>
+      <td class="text-end">{{ l.baseImponible | currency:'EUR' }}</td>
+      <td class="text-end">{{ l.porcentajeIva | number:'1.0-2' }} %</td>
+    </tr>
+    }
+  </tbody>
+</table>
+
+<div class="row">
+  <div class="col-md-7">
+    <h2 class="h6">Desglose de impuestos</h2>
+    <table class="table table-sm">
+      <thead class="table-light">
+        <tr>
+          <th>Tipo</th>
+          <th class="text-end">Base</th>
+          <th class="text-end">% IVA</th>
+          <th class="text-end">Cuota IVA</th>
+          <th class="text-end">% Rec.</th>
+          <th class="text-end">Cuota rec.</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (i of p.impuestos; track i.codigoIva) {
+        <tr>
+          <td>{{ i.codigoIva }}</td>
+          <td class="text-end">{{ i.baseImponible | currency:'EUR' }}</td>
+          <td class="text-end">{{ i.porcentajeIva | number:'1.0-2' }} %</td>
+          <td class="text-end">{{ i.cuotaIva | currency:'EUR' }}</td>
+          <td class="text-end">{{ i.porcentajeRecargo | number:'1.0-2' }} %</td>
+          <td class="text-end">{{ i.cuotaRecargo | currency:'EUR' }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="col-md-5">
+    <h2 class="h6">Totales</h2>
+    <table class="table table-sm">
+      <tbody>
+        <tr><td>Importe bruto</td><td class="text-end">{{ p.importeBruto | currency:'EUR' }}</td></tr>
+        <tr><td>Descuento</td><td class="text-end">- {{ p.importeDescuento | currency:'EUR' }}</td></tr>
+        <tr><td>Base imponible</td><td class="text-end">{{ p.baseImponible | currency:'EUR' }}</td></tr>
+        <tr><td>Cuota IVA</td><td class="text-end">{{ p.cuotaIva | currency:'EUR' }}</td></tr>
+        <tr><td>Recargo de equivalencia</td><td class="text-end">{{ p.cuotaRecargo | currency:'EUR' }}</td></tr>
+        <tr class="fw-bold"><td>Total</td><td class="text-end">{{ p.importeLiquido | currency:'EUR' }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+} @else if (!error()) {
+<p class="text-muted">Cargando…</p>
+}

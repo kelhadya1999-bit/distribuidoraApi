@@ -56,3 +56,28 @@ export interface PedidoVentaAlta {
   observaciones: string | null;
   lineas: LineaPedidoAlta[];
 }
+export interface PedidoCompra {
+  id: string;
+  numero: string;
+  fecha: string;
+  estado: EstadoPedido;
+  observaciones?: string | null;
+  codigoProveedor: string;
+  razonSocialProveedor: string;
+  regimenIva: string;
+  importeBruto: number;
+  importeDescuento: number;
+  baseImponible: number;
+  cuotaIva: number;
+  cuotaRecargo: number;
+  importeLiquido: number;
+  lineas: LineaPedido[];
+  impuestos: PedidoImpuesto[];
+}
+
+export interface PedidoCompraAlta {
+  codigoProveedor: string;
+  fecha?: string | null;
+  observaciones?: string | null;
+  lineas: LineaPedidoAlta[];
+}
