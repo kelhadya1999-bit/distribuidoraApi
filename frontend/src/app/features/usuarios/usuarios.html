@@ -1,0 +1,76 @@
+<h1 class="h4 mb-3">Usuarios</h1>
+
+@if (error()) {
+<div class="alert alert-danger">{{ error() }}</div>
+}
+
+<form [formGroup]="form" (ngSubmit)="guardar()" novalidate class="card card-body mb-3">
+  <h2 class="h6">{{ editando() ? 'Roles de ' + editando()!.email : 'Nuevo usuario' }}</h2>
+
+  <div class="row g-2 align-items-start">
+    <div class="col-md-4">
+      <input type="email" class="form-control" placeholder="Email *" formControlName="email"
+             [class.is-invalid]="invalido('email')">
+    </div>
+    @if (!editando()) {
+    <div class="col-md-3">
+      <input type="password" class="form-control" placeholder="Contraseña *" formControlName="password"
+             [class.is-invalid]="invalido('password')">
+      <div class="form-text">Mín. 8 caracteres, con mayúscula, minúscula y número.</div>
+    </div>
+    }
+    <div class="col-md-5 d-flex gap-2">
+      <button type="submit" class="btn btn-primary" [disabled]="guardando()">Guardar</button>
+      @if (editando()) {
+      <button type="button" class="btn btn-outline-secondary" (click)="nuevo()">Cancelar</button>
+      }
+    </div>
+  </div>
+
+  <div class="mt-2">
+    @for (rol of rolesDisponibles(); track rol) {
+    <div class="form-check form-check-inline">
+      <input class="form-check-input" type="checkbox" [id]="'rol-' + rol"
+             [checked]="rolMarcado(rol)" (change)="alternarRol(rol)">
+      <label class="form-check-label" [for]="'rol-' + rol">{{ rol }}</label>
+    </div>
+    }
+    @if (intentado() && rolesSeleccionados().length === 0) {
+    <div class="text-danger small">Selecciona al menos un rol.</div>
+    }
+  </div>
+</form>
+
+<table class="table table-hover align-middle">
+  <thead class="table-light">
+    <tr><th>Email</th><th>Roles</th><th>Estado</th><th></th></tr>
+  </thead>
+  <tbody>
+    @for (u of usuarios(); track u.id) {
+    <tr>
+      <td>{{ u.email }}</td>
+      <td>
+        @for (rol of u.roles; track rol) {
+        <span class="badge text-bg-secondary me-1">{{ rol }}</span>
+        }
+      </td>
+      <td>
+        @if (u.bloqueado) {
+        <span class="badge text-bg-danger">Bloqueado</span>
+        } @else {
+        <span class="badge text-bg-success">Activo</span>
+        }
+      </td>
+      <td class="text-end">
+        <button class="btn btn-outline-primary btn-sm me-1" (click)="editar(u)">Roles</button>
+        <button class="btn btn-sm" [class.btn-outline-danger]="!u.bloqueado"
+                [class.btn-outline-success]="u.bloqueado" (click)="alternarBloqueo(u)">
+          {{ u.bloqueado ? 'Desbloquear' : 'Bloquear' }}
+        </button>
+      </td>
+    </tr>
+    } @empty {
+    <tr><td colspan="4" class="text-center text-muted py-4">No hay usuarios.</td></tr>
+    }
+  </tbody>
+</table>

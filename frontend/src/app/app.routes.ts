@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { Login } from './features/auth/login/login';
 import { Inicio } from './features/inicio/inicio';
 import { MainLayout } from './layout/main-layout/main-layout';
-import { authGuard } from './core/guards/auth.guard';
+import { authGuard, adminGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   { path: 'login', component: Login },
@@ -71,6 +71,11 @@ export const routes: Routes = [
       {
         path: 'tipos-iva',
         loadComponent: () => import('./features/maestros/tipos-iva/tipos-iva').then(m => m.TiposIva)
+      },
+      {
+        path: 'usuarios',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./features/usuarios/usuarios').then(m => m.Usuarios)
       }
     ]
   },

@@ -26,6 +26,12 @@ namespace DistribuidoraApi.Controllers
         {
             var usuario = await _userManager.FindByEmailAsync(loginRequestDTO.Email);
 
+            if (await _userManager.IsLockedOutAsync(usuario))
+            {
+                return Problem(detail: "El usuario está bloqueado. Contacta con el administrador.",
+                               statusCode: StatusCodes.Status403Forbidden, title: "Usuario bloqueado");
+            }
+
             // Mismo mensaje si no existe el usuario o la contraseña es incorrecta:
             // así no se revela qué emails están registrados
             if (usuario == null || !await _userManager.CheckPasswordAsync(usuario, loginRequestDTO.Password))

@@ -9,3 +9,9 @@ export const authGuard: CanActivateFn = () => {
 
   return auth.haySesionValida() ? true : router.createUrlTree(['/login']);
 };
+
+export const adminGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  return auth.tieneRol('Admin') ? true : router.createUrlTree(['/']);
+};
