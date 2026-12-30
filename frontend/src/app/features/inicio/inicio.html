@@ -1,2 +1,119 @@
-<h1 class="h4">Bienvenida, {{ auth.usuario()?.email }}</h1>
-<p class="text-muted">Selecciona una opción del menú para empezar.</p>
+<div class="inicio d-flex flex-column gap-4 py-2">
+
+  <!-- Presentación -->
+  <section class="card border rounded-3 p-4 p-lg-5">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7 d-flex flex-column gap-3">
+        <span class="text-secondary small">Bienvenida, {{ email() }}</span>
+        <h1 class="fw-bold mb-0 titulo">Gestión de pedidos y stock para una distribuidora</h1>
+        <p class="lead fs-6 text-secondary mb-0">
+          Aplicación completa para llevar el día a día de un distribuidor: productos y stock,
+          clientes y proveedores, pedidos de venta y de compra con cálculo de IVA y recargo
+          de equivalencia, y acceso por roles.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-1">
+          @if (puedeVender) {
+          <a routerLink="/pedidos-venta/nuevo" class="btn btn-primary">Nuevo pedido de venta</a>
+          }
+          <a routerLink="/productos" class="btn btn-outline-primary">Ver productos</a>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="bg-body-tertiary rounded-3 p-3">
+          <div class="small fw-semibold text-secondary text-uppercase mb-2 etiqueta">Tecnología</div>
+          <div class="d-flex flex-wrap gap-2">
+            @for (t of tecnologias; track t) {
+            <span class="badge rounded-pill bg-white text-dark border fw-normal px-3 py-2">{{ t }}</span>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Módulos -->
+  <section>
+    <h2 class="h4 mb-3">Qué puedes hacer</h2>
+    <div class="row g-3">
+      @for (m of modulos; track m.ruta) {
+      <div class="col-md-6 col-lg-4">
+        <a [routerLink]="m.ruta" class="card h-100 p-3 text-decoration-none modulo">
+          <span class="fw-semibold text-primary mb-1">{{ m.titulo }}</span>
+          <span class="text-secondary small">{{ m.texto }}</span>
+        </a>
+      </div>
+      }
+    </div>
+  </section>
+
+  <!-- Ciclo del pedido -->
+  <section class="card border rounded-3 p-4">
+    <h2 class="h4 mb-3">Cómo funciona un pedido</h2>
+    <div class="d-flex flex-column flex-md-row gap-2 align-items-stretch">
+      <div class="paso border rounded-3 p-3">
+        <span class="badge text-bg-secondary mb-2">Borrador</span>
+        <div class="small text-secondary">Se crea con sus líneas. La API calcula importes e impuestos.</div>
+      </div>
+      <div class="flecha text-secondary" aria-hidden="true">→</div>
+      <div class="paso border rounded-3 p-3">
+        <span class="badge text-bg-primary mb-2">Confirmado</span>
+        <div class="small text-secondary">Venta: comprueba y descuenta stock. Compra: queda pendiente de recibir.</div>
+      </div>
+      <div class="flecha text-secondary" aria-hidden="true">→</div>
+      <div class="paso border rounded-3 p-3">
+        <span class="badge text-bg-success mb-2">Completado</span>
+        <div class="small text-secondary">Venta servida o compra recibida, que suma el stock. Cada cambio queda en movimientos de stock.</div>
+      </div>
+    </div>
+    <p class="small text-secondary mt-3 mb-0">
+      <strong class="text-danger">Cancelado:</strong> un pedido en Borrador o Confirmado se puede cancelar;
+      si la venta estaba confirmada, el stock se devuelve.
+    </p>
+  </section>
+
+  <!-- Impuestos y roles -->
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <section class="card border rounded-3 p-4 h-100">
+        <h2 class="h5 mb-3">Impuestos</h2>
+        <ul class="small text-secondary mb-0 lista">
+          <li>Tipos de IVA configurables: general, reducido, superreducido y exento.</li>
+          <li>Descuento por línea y régimen de IVA por cliente y proveedor.</li>
+          <li>Recargo de equivalencia, intracomunitario, exportación, exento y no sujeto.</li>
+          <li>Cuota calculada por tipo sobre la suma de bases, con redondeo legal.</li>
+          <li>Desglose de bases y cuotas en cada pedido.</li>
+        </ul>
+      </section>
+    </div>
+    <div class="col-lg-6">
+      <section class="card border rounded-3 p-4 h-100">
+        <h2 class="h5 mb-3">Roles</h2>
+        <div class="table-responsive">
+          <table class="table table-sm mb-0">
+            <thead class="table-light">
+              <tr><th>Rol</th><th>Puede</th></tr>
+            </thead>
+            <tbody>
+              @for (r of roles; track r.nombre) {
+              <tr>
+                <td class="fw-semibold">{{ r.nombre }}</td>
+                <td class="text-secondary">{{ r.permisos }}</td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Pie -->
+  <footer class="border-top pt-3 d-flex flex-wrap justify-content-between gap-2 small text-secondary">
+    <span>Proyecto de portfolio · Khadija El Hady · En desarrollo</span>
+    <span class="d-flex gap-3">
+      <a [href]="urlGithub" target="_blank" rel="noopener">Código en GitHub</a>
+      <a [href]="urlSwagger" target="_blank" rel="noopener">Documentación de la API (Swagger)</a>
+    </span>
+  </footer>
+</div>
