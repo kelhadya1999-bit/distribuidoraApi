@@ -1,7 +1,7 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="h4 mb-0">Pedidos de compra</h1>
   @if (puedeCrear) {
-  <a routerLink="/pedidos-compra/nuevo" class="btn btn-primary">Nuevo pedido</a>
+  <a routerLink="/pedidos-compra/nuevo" class="btn btn-primary">+ Nuevo pedido</a>
   }
 </div>
 
@@ -9,44 +9,49 @@
 <div class="alert alert-danger">{{ error() }}</div>
 }
 
-<div class="row mb-3">
-  <div class="col-md-3">
-    <select class="form-select" (change)="cambiarFiltro($event)">
-      <option value="">Todos los estados</option>
-      @for (estado of estados; track estado) {
-      <option [value]="estado">{{ estado }}</option>
-      }
-    </select>
+<div class="card card-body mb-3">
+  <div class="row g-2">
+    <div class="col-md-3">
+      <label class="form-label">Estado</label>
+      <select class="form-select" (change)="cambiarFiltro($event)">
+        <option value="">Todos</option>
+        @for (estado of estados; track estado) {
+        <option [value]="estado">{{ estado }}</option>
+        }
+      </select>
+    </div>
   </div>
 </div>
 
-@if (cargando()) {
-<p class="text-muted">Cargando…</p>
-} @else {
-<table class="table table-hover align-middle">
-  <thead class="table-light">
-    <tr>
-      <th>Número</th>
-      <th>Fecha</th>
-      <th>Proveedor</th>
-      <th>Estado</th>
-      <th class="text-end">Base imponible</th>
-      <th class="text-end">Total</th>
-    </tr>
-  </thead>
-  <tbody>
-    @for (p of pedidosFiltrados(); track p.id) {
-    <tr>
-      <td><a [routerLink]="['/pedidos-compra', p.numero]">{{ p.numero }}</a></td>
-      <td>{{ p.fecha | date:'dd/MM/yyyy' }}</td>
-      <td>{{ p.razonSocialProveedor }}</td>
-      <td><app-estado-badge [estado]="p.estado" /></td>
-      <td class="text-end">{{ p.baseImponible | currency:'EUR' }}</td>
-      <td class="text-end fw-semibold">{{ p.importeLiquido | currency:'EUR' }}</td>
-    </tr>
-    } @empty {
-    <tr><td colspan="6" class="text-center text-muted py-4">No hay pedidos de compra.</td></tr>
-    }
-  </tbody>
-</table>
-}
+<div class="card card-body">
+  @if (cargando()) {
+  <p class="text-muted mb-0">Cargando…</p>
+  } @else {
+  <table class="table table-sm table-hover align-middle mb-0">
+    <thead class="table-light">
+      <tr>
+        <th>Número</th>
+        <th>Fecha</th>
+        <th>Proveedor</th>
+        <th>Estado</th>
+        <th class="text-end">Base imponible</th>
+        <th class="text-end">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (p of pedidosFiltrados(); track p.id) {
+      <tr>
+        <td><a [routerLink]="['/pedidos-compra', p.numero]">{{ p.numero }}</a></td>
+        <td>{{ p.fecha | date:'dd/MM/yyyy' }}</td>
+        <td>{{ p.codigoProveedor }} · {{ p.razonSocialProveedor }}</td>
+        <td><app-estado-badge [estado]="p.estado" /></td>
+        <td class="text-end">{{ p.baseImponible | currency:'EUR' }}</td>
+        <td class="text-end fw-semibold">{{ p.importeLiquido | currency:'EUR' }}</td>
+      </tr>
+      } @empty {
+      <tr><td colspan="6" class="text-center text-muted py-4">No hay pedidos de compra.</td></tr>
+      }
+    </tbody>
+  </table>
+  }
+</div>

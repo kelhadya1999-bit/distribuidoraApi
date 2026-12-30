@@ -26,7 +26,7 @@ export class PedidoCompraDetalle implements OnInit {
   error = signal<string | null>(null);
   procesando = signal(false);
 
-  // Qué botones se ven según el estado del pedido y el rol
+  // Botones visibles según estado y rol
   puedeConfirmar = computed(() => this.puedeGestionar && this.pedido()?.estado === 'Borrador');
   puedeRecibir = computed(() => this.puedeGestionar && this.pedido()?.estado === 'Confirmado');
   puedeCancelar = computed(() => {

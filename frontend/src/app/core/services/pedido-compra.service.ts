@@ -19,11 +19,12 @@ export class PedidoCompraService {
     return this.http.get<PedidoCompra>(`${this.url}/${encodeURIComponent(numero)}`);
   }
 
-  crear(pedido: PedidoCompraAlta): Observable<PedidoCompra> {
-    return this.http.post<PedidoCompra>(this.url, pedido);
+  // Confirmar, recibir o cancelar: POST sin cuerpo a /{numero}/{accion}
+  ejecutarAccion(numero: string, accion: AccionPedidoCompra): Observable<PedidoCompra> {
+    return this.http.post<PedidoCompra>(`${this.url}/${encodeURIComponent(numero)}/${accion}`, null);
   }
 
-  ejecutarAccion(numero: string, accion: AccionPedidoCompra): Observable<PedidoCompra> {
-    return this.http.post<PedidoCompra>(`${this.url}/${encodeURIComponent(numero)}/${accion}`, {});
+  crear(pedido: PedidoCompraAlta): Observable<PedidoCompra> {
+    return this.http.post<PedidoCompra>(this.url, pedido);
   }
 }
